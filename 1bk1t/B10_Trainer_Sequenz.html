@@ -18,6 +18,10 @@ button{font:inherit;border:2px solid var(--kupfer);background:#fff;color:var(--k
 button.an{background:var(--kupfer);color:#fff}
 button.haupt{background:var(--ink);border-color:var(--ink);color:#fff}
 button:disabled{opacity:.45;cursor:default}
+a.knopf{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;text-decoration:none;border:2px solid var(--kupfer);background:var(--kupfer);color:#fff;border-radius:8px;padding:9px 14px;min-height:44px}
+a.knopf svg{width:22px;height:22px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.download{background:var(--kupferhell);border-color:var(--kupfer)}
+.download p{margin:0 0 10px}
 .karte{border:2px solid var(--linie);border-radius:10px;padding:14px 16px;margin-top:14px}
 .karte .kopf{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#5A666F}
 pre.code{background:#F7F4F0;border-left:6px solid var(--kupfer);padding:10px 14px;font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:16px;overflow-x:auto;white-space:pre}
@@ -26,6 +30,11 @@ code{font-family:Consolas,'DejaVu Sans Mono',monospace;background:var(--hell);pa
 .frage{font-weight:700;margin:6px 0}
 .wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
 .wahl button{font-family:Consolas,'DejaVu Sans Mono',monospace}
+.wahl.lang{grid-template-columns:1fr}
+.wahl.lang button{font-family:inherit;text-align:left;color:var(--ink)}
+.wahl.lang button code{background:transparent;padding:0}
+.wahl button.loes{border-color:var(--gruen);background:var(--gruenhell);color:var(--ink);opacity:1}
+.wahl button.falschwahl{border-color:var(--rot);background:var(--rothell);color:var(--ink);opacity:1}
 .eingabe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .eingabe input{font:inherit;font-family:Consolas,'DejaVu Sans Mono',monospace;border:2px solid var(--linie);border-radius:8px;padding:8px 10px;min-height:44px;flex:1 1 220px}
 .rueck{margin-top:12px;padding:10px 14px;border-radius:8px;display:none}
@@ -44,12 +53,18 @@ code{font-family:Consolas,'DejaVu Sans Mono',monospace;background:var(--hell);pa
  <h1>Klassenarbeitstrainer 1: Sequenz</h1>
 </header>
 <main>
- <p>Wählen Sie eine Übungsart und eine Stufe. Jede Runde hat 10 zufällige Aufgaben; nach jeder Antwort sehen Sie den Lösungsweg.
- Zahlen mit Nachkommastellen schreiben Sie wie im Konsolenfenster mit Komma.</p>
+ <p>Wählen Sie eine Übungsart und eine Stufe. Jede Runde hat 10 zufällige Aufgaben, keine kommt in einer Runde zweimal vor;
+ nach jeder Antwort sehen Sie den Lösungsweg. Zahlen mit Nachkommastellen schreiben Sie wie im Konsolenfenster mit Komma.</p>
+ <div class="karte download">
+  <p><b>Programmieren am Rechner:</b> 26 Programmierübungen zum Stand nach Einheit 1, jede mit Testläufen zum Vergleichen.
+  Bearbeiten Sie sie in Visual Studio.</p>
+  <a class="knopf" href="B10_Programmieruebungen_Einheit1.pdf" download="B10_Programmieruebungen_Einheit1.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5l5 -5"/><path d="M5 20h14"/></svg>Programmierübungen herunterladen</a>
+ </div>
  <div class="leiste" role="group" aria-label="Übungsart">
   <button type="button" data-modus="datentyp">Datentyp wählen</button>
   <button type="button" data-modus="ausgabe">Ausgabe vorhersagen</button>
   <button type="button" data-modus="division">Ganzzahldivision</button>
+  <button type="button" data-modus="begriffe">Begriffe und Fehler</button>
  </div>
  <div class="leiste" role="group" aria-label="Stufe">
   <button type="button" data-stufe="1" class="an">Stufe ① Grundlagen</button>
@@ -66,134 +81,559 @@ code{font-family:Consolas,'DejaVu Sans Mono',monospace;background:var(--hell);pa
 </main>
 <script>
 "use strict";
-/* Klassenarbeitstrainer 1BK1T, Block 10 (26.09.2026). Jede Aufgabe wird zufällig erzeugt; das erwartete Konsolenfenster
-   rechnet der Trainer selbst aus, nach den Regeln von C# (Ganzzahldivision schneidet ab, + verkettet von links nach rechts,
-   Formatanweisung F2 rundet die Anzeige). Nachkommastellen nur, wo C# sie genau so zeigt: Division durch 2, 4 oder 5 ohne
-   Formatanweisung, F2 nur bei Division durch 3, 6, 7 oder 9 (nie genau auf der Mitte). Am Compiler geprüft: siehe
-   Recherche BK1-B10. */
-var modus = null, stufe = 1, nr = 0, richtig = 0, aufgabe = null, beantwortet = false;
+/* Klassenarbeitstrainer 1BK1T, Block 10 (26.09.2026, erweitert am 01.12.2026 auf die fünffache Zahl der Aufgaben je Übungsart
+   und Stufe, dazu die Übungsart „Begriffe und Fehler“). Jede Vorlage wird zufällig belegt; das erwartete Konsolenfenster rechnet der
+   Trainer selbst aus, nach den Regeln von C# und so, wie .NET Framework an den Schulrechnern ausgibt: Ganzzahldivision schneidet
+   ab, + verkettet von links nach rechts, eine Gleitpunktzahl ohne Formatanweisung erscheint mit höchstens 15 Stellen (g15),
+   Formatanweisungen und Math.Round nie auf einer Rundungsmitte (fx gibt dann null, die Vorlage würfelt neu).
+   Jede Vorlage ist am Compiler geprüft: _bau/b10_ausbau/messen.py liest die Prüfhilfe ?export=N. */
+var modus = null, stufe = 1, nr = 0, richtig = 0, aufgabe = null, beantwortet = false, beutel = [];
 var ZUF = Math.random;
 function z(a, b) { return a + Math.floor(ZUF() * (b - a + 1)); }
 function eins(l) { return l[Math.floor(ZUF() * l.length)]; }
 function komma(x) { return String(x).replace(".", ","); }
-function f2(x) { return x.toFixed(2).replace(".", ","); }
+function g15(x) { return komma(String(parseFloat(x.toPrecision(15)))); }
+function fx(x, n) { var s = x * Math.pow(10, n), r = s - Math.floor(s); return Math.abs(r - 0.5) < 1e-6 ? null : x.toFixed(n).replace(".", ","); }
+function ab4(x) { var t = Math.floor(x * 10000 + 1e-9) / 10000; return Math.abs(t - x) < 1e-12 ? komma(t) : komma(t.toFixed(4)) + "…"; }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function mischen(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(ZUF() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+function kopf(a, b) { return "int a = " + a + ";\nint b = " + b + ";\n"; }
+function zerl(a, b) { return a + " = " + Math.floor(a / b) + " · " + b + " + " + (a % b); }
+function A(code, aus, weg, mehr) { var o = { code: code, aus: String(aus), weg: weg }; for (var k in (mehr || {})) o[k] = mehr[k]; return o; }
+var V = { datentyp: {}, ausgabe: {}, division: {}, begriffe: {} };
 
-/* ---------- Datentyp wählen ---------- */
+/* ---------- Datentyp wählen: [Frage, Datentyp, Grund, Ausdruck für die Prüfhilfe] ---------- */
 var TYPEN = ["int", "double", "char", "string", "bool"];
-var SPEICHERN = "Sie wollen in einer Variable speichern: ";
-var GROESSEN = {
- 1: [[SPEICHERN + "die Anzahl der Schüler einer Klasse.", "int", "eine ganze Zahl, mit der man rechnen kann"],
-     [SPEICHERN + "den Preis einer Ware in Euro, etwa 12,99.", "double", "eine Gleitpunktzahl: Cent sind Nachkommastellen"],
-     [SPEICHERN + "den Namen eines Geräts.", "string", "eine Zeichenkette aus mehreren Zeichen"],
-     [SPEICHERN + "ob ein Gerät eingeschaltet ist (ja oder nein).", "bool", "ein Wahrheitswert: true oder false"],
-     [SPEICHERN + "den Buchstaben der Energieeffizienzklasse, etwa A.", "char", "ein einzelnes Zeichen"],
-     [SPEICHERN + "eine Temperatur in °C mit einer Nachkommastelle.", "double", "eine Gleitpunktzahl"],
-     [SPEICHERN + "die Zahl der Tage eines Monats.", "int", "eine ganze Zahl"],
-     [SPEICHERN + "einen Gruß wie Guten Morgen.", "string", "eine Zeichenkette"]],
- 2: [["Welchen Datentyp hat das Literal <code>42</code>?", "int", "eine ganze Zahl ohne Punkt"],
-     ["Welchen Datentyp hat das Literal <code>3.5</code>?", "double", "mit Punkt: eine Gleitpunktzahl"],
-     ["Welchen Datentyp hat das Literal <code>'A'</code>?", "char", "einfache Anführungszeichen: ein Zeichen"],
-     ["Welchen Datentyp hat das Literal <code>\"A\"</code>?", "string", "doppelte Anführungszeichen: eine Zeichenkette, auch wenn sie nur ein Zeichen hat"],
-     ["Welchen Datentyp hat das Literal <code>true</code>?", "bool", "ein Wahrheitswert"],
-     ["Welchen Datentyp hat das Literal <code>\"42\"</code>?", "string", "doppelte Anführungszeichen: eine Zeichenkette, keine Zahl"],
-     ["Welchen Datentyp hat das Literal <code>42.0</code>?", "double", "mit Punkt: eine Gleitpunktzahl, auch wenn nach dem Punkt nur 0 steht"],
-     ["Welchen Datentyp hat das Literal <code>false</code>?", "bool", "ein Wahrheitswert"]],
- 3: [[SPEICHERN + "eine Postleitzahl wie 07318.", "string", "mit ihr rechnet man nicht, und als int ginge die führende 0 verloren"],
-     [SPEICHERN + "eine Hausnummer wie 12a.", "string", "sie enthält einen Buchstaben"],
-     [SPEICHERN + "die Länge eines Bretts in m, etwa 2,35.", "double", "sie hat Nachkommastellen"],
-     [SPEICHERN + "die Zahl der Pfosten eines Zauns.", "int", "Pfosten zählt man in ganzen Zahlen"],
-     [SPEICHERN + "eine Telefonnummer wie 0711 1234.", "string", "mit ihr rechnet man nicht; Leerzeichen und führende 0 bleiben erhalten"],
-     ["Welchen Datentyp hat das Ergebnis des Ausdrucks <code>7 / 2</code>?", "int", "7 und 2 sind ganze Zahlen: Ganzzahldivision, das Ergebnis 3 ist int"],
-     ["Welchen Datentyp hat das Ergebnis des Ausdrucks <code>7 / 2.0</code>?", "double", "<code>2.0</code> ist eine Gleitpunktzahl, darum ist das Ergebnis 3,5 double"],
-     [SPEICHERN + "ob ein Passwort richtig eingegeben wurde.", "bool", "ein Wahrheitswert: richtig oder nicht"]]
+var S = "Sie wollen in einer Variable speichern: ";
+var L = function (x) { return "Welchen Datentyp hat das Literal <code>" + esc(x) + "</code>?"; };
+var E = function (x) { return "Welchen Datentyp hat das Ergebnis des Ausdrucks <code>" + esc(x) + "</code>?"; };
+var LU = function (x) { return "Welcher Datentyp passt am besten in die Lücke? <code>" + esc(x) + "</code>"; };
+var DT = {
+ 1: [[S + "die Anzahl der Schüler einer Klasse.", "int", "eine ganze Zahl, mit der man rechnen kann"],
+     [S + "den Preis einer Ware in Euro, etwa 12,99.", "double", "eine Gleitpunktzahl: Cent sind Nachkommastellen"],
+     [S + "den Namen eines Geräts.", "string", "eine Zeichenkette aus mehreren Zeichen"],
+     [S + "ob ein Gerät eingeschaltet ist (ja oder nein).", "bool", "ein Wahrheitswert: true oder false"],
+     [S + "den Buchstaben der Energieeffizienzklasse, etwa A.", "char", "ein einzelnes Zeichen"],
+     [S + "eine Temperatur in °C mit einer Nachkommastelle.", "double", "eine Gleitpunktzahl"],
+     [S + "die Zahl der Tage eines Monats.", "int", "eine ganze Zahl"],
+     [S + "einen Gruß wie Guten Morgen.", "string", "eine Zeichenkette"],
+     [S + "die Anzahl der Steckdosen in einem Raum.", "int", "Steckdosen zählt man in ganzen Zahlen"],
+     [S + "die Spannung einer Batterie in V, etwa 1,5.", "double", "eine Gleitpunktzahl: Die Spannung hat Nachkommastellen"],
+     [S + "den Vornamen eines Schülers.", "string", "eine Zeichenkette aus mehreren Buchstaben"],
+     [S + "ob eine Tür geschlossen ist.", "bool", "ein Wahrheitswert: geschlossen oder nicht"],
+     [S + "die Anzahl der Seiten eines Buchs.", "int", "Seiten zählt man in ganzen Zahlen"],
+     [S + "die Masse eines Pakets in kg, etwa 2,4.", "double", "eine Gleitpunktzahl: Die Masse hat Nachkommastellen"],
+     [S + "den Anfangsbuchstaben eines Nachnamens.", "char", "ein einzelnes Zeichen"],
+     [S + "den Namen einer Stadt.", "string", "eine Zeichenkette"],
+     [S + "ob ein Kunde schon bezahlt hat.", "bool", "ein Wahrheitswert: bezahlt oder nicht"],
+     [S + "die Zahl der Einwohner eines Dorfs.", "int", "Einwohner zählt man in ganzen Zahlen"],
+     [S + "die Länge eines Kabels in m, etwa 2,5.", "double", "eine Gleitpunktzahl: Die Länge hat Nachkommastellen"],
+     [S + "eine Meldung wie Datei nicht gefunden.", "string", "eine Zeichenkette aus mehreren Wörtern"],
+     [S + "ob ein Akku vollständig geladen ist.", "bool", "ein Wahrheitswert: voll oder nicht"],
+     [S + "die Zahl der Tore in einem Fußballspiel.", "int", "Tore zählt man in ganzen Zahlen"],
+     [S + "den Preis für einen Liter Benzin in Euro, etwa 1,79.", "double", "eine Gleitpunktzahl: Cent sind Nachkommastellen"],
+     [S + "das Kennzeichen eines Autos wie UL AB 123.", "string", "Buchstaben, Leerzeichen und Ziffern: eine Zeichenkette"],
+     [S + "ob eine Lampe leuchtet.", "bool", "ein Wahrheitswert: an oder aus"],
+     [S + "den Buchstaben der Taste, die der Benutzer drücken soll, etwa J.", "char", "ein einzelnes Zeichen"],
+     [S + "die Zahl der Stunden einer Woche.", "int", "eine ganze Zahl: 7 · 24 = 168"],
+     [S + "den Durchmesser eines Drahts in mm, etwa 0,8.", "double", "eine Gleitpunktzahl: Der Durchmesser hat Nachkommastellen"],
+     [S + "den Namen eines Fußballvereins.", "string", "eine Zeichenkette"],
+     [S + "ob ein Schüler volljährig ist.", "bool", "ein Wahrheitswert: ja oder nein"],
+     [S + "das Alter einer Person in ganzen Jahren.", "int", "ganze Jahre: eine ganze Zahl"],
+     [S + "den Kontostand in Euro, etwa 1520,75.", "double", "eine Gleitpunktzahl: Cent sind Nachkommastellen"],
+     [S + "den Buchstaben einer Sitzreihe im Kino, etwa F.", "char", "ein einzelnes Zeichen"],
+     [S + "die Zahl der Stockwerke eines Hauses.", "int", "Stockwerke zählt man in ganzen Zahlen"],
+     [S + "die Geschwindigkeit eines Läufers in m/s, etwa 6,25.", "double", "eine Gleitpunktzahl"],
+     [S + "eine Straße mit Hausnummer, etwa Hauptstraße 12.", "string", "Buchstaben, Leerzeichen und Ziffern: eine Zeichenkette"],
+     [S + "ob eine Datei gespeichert wurde.", "bool", "ein Wahrheitswert: gespeichert oder nicht"],
+     [S + "die Wassermenge in einem Eimer in l, etwa 7,5.", "double", "eine Gleitpunktzahl"],
+     [S + "die Zahl der verkauften Eintrittskarten.", "int", "Karten zählt man in ganzen Zahlen"],
+     [S + "das Trennzeichen zwischen zwei Werten, ein Semikolon.", "char", "ein einzelnes Zeichen"]],
+ 2: [[L("42"), "int", "eine ganze Zahl ohne Punkt", "42"],
+     [L("3.5"), "double", "mit Punkt: eine Gleitpunktzahl", "3.5"],
+     [L("'A'"), "char", "einfache Anführungszeichen: ein Zeichen", "'A'"],
+     [L("\"A\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, auch wenn sie nur ein Zeichen hat", "\"A\""],
+     [L("true"), "bool", "ein Wahrheitswert", "true"],
+     [L("\"42\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, keine Zahl", "\"42\""],
+     [L("42.0"), "double", "mit Punkt: eine Gleitpunktzahl, auch wenn nach dem Punkt nur 0 steht", "42.0"],
+     [L("false"), "bool", "ein Wahrheitswert", "false"],
+     [L("-7"), "int", "eine ganze Zahl, auch wenn sie negativ ist", "-7"],
+     [L("0"), "int", "eine ganze Zahl ohne Punkt", "0"],
+     [L("0.5"), "double", "mit Punkt: eine Gleitpunktzahl", "0.5"],
+     [L("-2.75"), "double", "mit Punkt: eine Gleitpunktzahl, auch wenn sie negativ ist", "-2.75"],
+     [L("'7'"), "char", "einfache Anführungszeichen: ein Zeichen, auch wenn es eine Ziffer ist", "'7'"],
+     [L("' '"), "char", "einfache Anführungszeichen: Auch das Leerzeichen ist ein Zeichen", "' '"],
+     [L("\"true\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, kein Wahrheitswert", "\"true\""],
+     [L("\"3.5\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, keine Zahl", "\"3.5\""],
+     [L("\"\""), "string", "zwei doppelte Anführungszeichen ohne etwas dazwischen: eine leere Zeichenkette", "\"\""],
+     [L("1000000"), "int", "eine ganze Zahl ohne Punkt", "1000000"],
+     [L("100.0"), "double", "mit Punkt: eine Gleitpunktzahl", "100.0"],
+     [L("'?'"), "char", "einfache Anführungszeichen: ein Zeichen", "'?'"],
+     [L("\"Hallo Welt\""), "string", "doppelte Anführungszeichen: eine Zeichenkette", "\"Hallo Welt\""],
+     [L("1.0"), "double", "mit Punkt: eine Gleitpunktzahl", "1.0"],
+     [L("-1"), "int", "eine ganze Zahl, auch wenn sie negativ ist", "-1"],
+     [L("\"7\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, keine Zahl", "\"7\""],
+     [L("\"0711\""), "string", "doppelte Anführungszeichen: eine Zeichenkette", "\"0711\""],
+     [L("2026"), "int", "eine ganze Zahl ohne Punkt", "2026"],
+     [L("0.25"), "double", "mit Punkt: eine Gleitpunktzahl", "0.25"],
+     [L("'z'"), "char", "einfache Anführungszeichen: ein Zeichen", "'z'"],
+     [L("\"x\""), "string", "doppelte Anführungszeichen: eine Zeichenkette mit einem Zeichen", "\"x\""],
+     [L("\"false\""), "string", "doppelte Anführungszeichen: eine Zeichenkette, kein Wahrheitswert", "\"false\""],
+     [L("9.81"), "double", "mit Punkt: eine Gleitpunktzahl", "9.81"],
+     [L("'%'"), "char", "einfache Anführungszeichen: ein Zeichen", "'%'"],
+     ["Welchen Datentyp liefert <code>Console.ReadLine()</code>?", "string", "ReadLine liefert immer eine Zeichenkette, auch wenn der Benutzer Ziffern eintippt"],
+     ["Welchen Datentyp liefert <code>Convert.ToInt32(\"15\")</code>?", "int", "Convert.ToInt32 wandelt in eine ganze Zahl um", "Convert.ToInt32(\"15\")"],
+     ["Welchen Datentyp liefert <code>Convert.ToDouble(\"2,5\")</code>?", "double", "Convert.ToDouble wandelt in eine Gleitpunktzahl um", "Convert.ToDouble(\"2,5\")"],
+     [LU("const ___ StundenProTag = 24;"), "int", "24 Stunden sind eine ganze Zahl; auch eine Konstante braucht einen Datentyp"],
+     [LU("const ___ Trennzeichen = ';';"), "char", "';' steht in einfachen Anführungszeichen: ein Zeichen"],
+     [LU("___ eingabe = Console.ReadLine();"), "string", "ReadLine liefert eine Zeichenkette; mit einem anderen Datentyp meldet der Compiler CS0029"],
+     [LU("___ fertig = false;"), "bool", "false ist ein Wahrheitswert"],
+     [LU("___ firma = \"Elektro Mustermann\";"), "string", "doppelte Anführungszeichen: eine Zeichenkette"]],
+ 3: [[S + "eine Postleitzahl wie 07318.", "string", "mit ihr rechnet man nicht, und als int ginge die führende 0 verloren"],
+     [S + "eine Hausnummer wie 12a.", "string", "sie enthält einen Buchstaben"],
+     [S + "die Länge eines Rohrs in m, etwa 2,35.", "double", "sie hat Nachkommastellen"],
+     [S + "die Zahl der Pfosten eines Zauns.", "int", "Pfosten zählt man in ganzen Zahlen"],
+     [S + "eine Telefonnummer wie 0711 1234.", "string", "mit ihr rechnet man nicht; Leerzeichen und führende 0 bleiben erhalten"],
+     [E("7 / 2"), "int", "7 und 2 sind ganze Zahlen: Ganzzahldivision, das Ergebnis 3 ist int", "7 / 2"],
+     [E("7 / 2.0"), "double", "<code>2.0</code> ist eine Gleitpunktzahl, darum ist das Ergebnis 3,5 double", "7 / 2.0"],
+     [S + "ob ein Passwort richtig eingegeben wurde.", "bool", "ein Wahrheitswert: richtig oder nicht"],
+     [E("7 % 2"), "int", "der Rest einer Ganzzahldivision zweier ganzer Zahlen ist eine ganze Zahl, hier 1", "7 % 2"],
+     [E("2 * 1.5"), "double", "<code>1.5</code> ist eine Gleitpunktzahl: Das Ergebnis 3 ist double, auch ohne Nachkommastellen", "2 * 1.5"],
+     [E("\"Preis: \" + 5"), "string", "+ mit einer Zeichenkette verkettet: Das Ergebnis ist die Zeichenkette Preis: 5", "\"Preis: \" + 5"],
+     [E("5 + 3"), "int", "zwei ganze Zahlen: Das Ergebnis 8 ist int", "5 + 3"],
+     [E("5 + 3.0"), "double", "ein Operand ist eine Gleitpunktzahl: Das Ergebnis 8 ist double", "5 + 3.0"],
+     [E("\"5\" + \"3\""), "string", "zwei Zeichenketten werden verkettet: die Zeichenkette 53", "\"5\" + \"3\""],
+     [E("(int)3.9"), "int", "der cast-Operator <code>(int)</code> macht daraus die ganze Zahl 3", "(int)3.9"],
+     [E("(double)7"), "double", "der cast-Operator <code>(double)</code> macht aus 7 eine Gleitpunktzahl", "(double)7"],
+     [E("(double)(7 / 2)"), "double", "die Klammer ergibt die ganze Zahl 3, <code>(double)</code> macht daraus eine Gleitpunktzahl mit dem Wert 3", "(double)(7 / 2)"],
+     [E("10 / 4 * 2.0"), "double", "von links: 10 / 4 = 2 ist int, dann · <code>2.0</code>: eine Gleitpunktzahl mit dem Wert 4", "10 / 4 * 2.0"],
+     [E("Math.PI"), "double", "die Kreiszahl π hat Nachkommastellen", "Math.PI"],
+     [E("Math.Round(2.567, 1)"), "double", "Math.Round liefert eine Gleitpunktzahl, hier 2,6", "Math.Round(2.567, 1)"],
+     [E("Convert.ToInt32(\"8\") * 2"), "int", "Convert.ToInt32 liefert eine ganze Zahl, mal 2 bleibt es int: 16", "Convert.ToInt32(\"8\") * 2"],
+     [E("Convert.ToDouble(\"8\") / 2"), "double", "Convert.ToDouble liefert eine Gleitpunktzahl: 4 als double", "Convert.ToDouble(\"8\") / 2"],
+     [E("1 + 2 + \"3\""), "string", "von links: 1 + 2 = 3, dann wird \"3\" angehängt: die Zeichenkette 33", "1 + 2 + \"3\""],
+     [E("\"1\" + 2 * 3"), "string", "Punkt vor Strich: 2 · 3 = 6, dann verkettet: die Zeichenkette 16", "\"1\" + 2 * 3"],
+     [E("100 / 3"), "int", "zwei ganze Zahlen: Ganzzahldivision, 33", "100 / 3"],
+     [E("100 % 3"), "int", "der Rest der Ganzzahldivision: 1", "100 % 3"],
+     [E("100 / 3.0"), "double", "<code>3.0</code> ist eine Gleitpunktzahl, darum hat das Ergebnis 33,33… Nachkommastellen", "100 / 3.0"],
+     [E("0.5 * 4"), "double", "ein Operand ist eine Gleitpunktzahl; der Wert 2 ist trotzdem double", "0.5 * 4"],
+     [E("(int)(0.5 * 4)"), "int", "der cast-Operator <code>(int)</code> macht aus 2,0 die ganze Zahl 2", "(int)(0.5 * 4)"],
+     [E("7 / 2 + 0.5"), "double", "7 / 2 = 3 ist int, dann + <code>0.5</code>: eine Gleitpunktzahl, 3,5", "7 / 2 + 0.5"],
+     [E("\"\" + 42"), "string", "mit einer Zeichenkette verkettet: die Zeichenkette 42", "\"\" + 42"],
+     [E("'A' + \"B\""), "string", "ein Operand ist eine Zeichenkette: + verkettet zu AB", "'A' + \"B\""],
+     [S + "eine Artikelnummer wie 004711.", "string", "mit ihr rechnet man nicht, und als int gingen die führenden Nullen verloren"],
+     [S + "eine Uhrzeit wie 07:35.", "string", "sie enthält einen Doppelpunkt"],
+     [S + "einen Geldbetrag in ganzen Cent, etwa 1999.", "int", "in Cent hat der Betrag keine Nachkommastellen"],
+     [S + "die Stromstärke in A, etwa 0,35.", "double", "sie hat Nachkommastellen"],
+     [S + "ob beim Münzwurf die Zahl oben liegt.", "bool", "es gibt nur zwei Möglichkeiten: ein Wahrheitswert"],
+     [S + "ein Datum wie 24.11.2026.", "string", "es enthält Punkte und ist keine einzelne Zahl"],
+     [S + "ein einzelnes Rechenzeichen wie + oder *, das im Programm fest vorgegeben ist.", "char", "ein einzelnes Zeichen"],
+     [S + "einen Zinssatz in Prozent, etwa 3,5.", "double", "er hat Nachkommastellen"]]
 };
-function datentyp() {
- var g = eins(GROESSEN[stufe]);
- return { art: "wahl", frage: g[0], wahl: TYPEN, loesung: g[1], label: "Richtig ist",
-          weg: "<code>" + g[1] + "</code>: " + g[2] + "." };
-}
+[1, 2, 3].forEach(function (st) {
+ V.datentyp[st] = DT[st].map(function (g) {
+  return function () { return { art: "wahl", frage: g[0], wahl: TYPEN, loesung: g[1], label: "Richtig ist", weg: "<code>" + g[1] + "</code>: " + g[2] + ".", pruef: g[3] || "" }; };
+ });
+});
 
 /* ---------- Ausgabe vorhersagen ---------- */
-function ausgabe() {
- var a = z(3, 19), b = z(2, 9), c = z(2, 6), typ, code, aus, weg;
- var liste = { 1: ["summe", "produkt", "klammer", "platzhalter"], 2: ["punkt", "klammerpunkt", "verkettet", "platzhalter2", "doubleganz"],
-               3: ["f2", "genau", "summeeuro", "cast", "sekunden"] }[stufe];
- typ = eins(liste);
- var kopf = "int a = " + a + ";\nint b = " + b + ";\n";
- if (typ === "summe") { code = kopf + "Console.WriteLine(a + b);"; aus = String(a + b); weg = a + " + " + b + " = " + (a + b) + "."; }
- else if (typ === "produkt") { code = kopf + "Console.WriteLine(a * b);"; aus = String(a * b); weg = a + " · " + b + " = " + (a * b) + "."; }
- else if (typ === "klammer") { code = kopf + "Console.WriteLine(\"Ergebnis: \" + (a + b));"; aus = "Ergebnis: " + (a + b);
-   weg = "Die Klammer wird zuerst gerechnet: " + a + " + " + b + " = " + (a + b) + "; dann wird die Zahl an den Text gehängt."; }
- else if (typ === "platzhalter") { code = kopf + "Console.WriteLine(\"{0} und {1}\", a, b);"; aus = a + " und " + b;
-   weg = "{0} ist der erste Wert hinter der Zeichenkette (a), {1} der zweite (b)."; }
- else if (typ === "punkt") { code = kopf + "int c = " + c + ";\nConsole.WriteLine(a + b * c);"; aus = String(a + b * c);
-   weg = "Punkt vor Strich: " + b + " · " + c + " = " + (b * c) + ", dann " + a + " + " + (b * c) + " = " + (a + b * c) + "."; }
- else if (typ === "klammerpunkt") { code = kopf + "int c = " + c + ";\nConsole.WriteLine((a + b) * c);"; aus = String((a + b) * c);
-   weg = "Die Klammer zuerst: " + a + " + " + b + " = " + (a + b) + ", dann · " + c + " = " + ((a + b) * c) + "."; }
- else if (typ === "verkettet") { code = kopf + "Console.WriteLine(\"Summe: \" + a + b);"; aus = "Summe: " + a + b;
-   weg = "+ arbeitet von links nach rechts: Erst wird a an den Text gehängt, dann b. Es wird nicht gerechnet. Richtig rechnen würde <code>\"Summe: \" + (a + b)</code>."; }
- else if (typ === "platzhalter2") { code = kopf + "Console.WriteLine(\"{1} vor {0}\", a, b);"; aus = b + " vor " + a;
-   weg = "{1} ist der zweite Wert (b), {0} der erste (a); die Reihenfolge im Text bestimmt der Index."; }
- else if (typ === "doubleganz") { b = eins([2, 3, 4, 5]); while (a % b === 0) a++; code = "int a = " + a + ";\nint b = " + b + ";\ndouble d = a / b;\nConsole.WriteLine(d);";
-   aus = String(Math.floor(a / b)); weg = "a / b ist eine Ganzzahldivision: " + a + " = " + Math.floor(a / b) + " · " + b + " + " + (a % b) +
-   ". Erst das Ergebnis " + Math.floor(a / b) + " wird in double umgewandelt; ohne Nachkommastellen zeigt das Konsolenfenster " + Math.floor(a / b) + "."; }
- else if (typ === "f2") { b = eins([3, 6, 7, 9]); while (a % b === 0) a++; code = "int a = " + a + ";\nint b = " + b + ";\nConsole.WriteLine(\"{0:F2}\", (double)a / b);";
-   aus = f2(a / b); var exakt = Math.abs(a / b * 10000 - Math.round(a / b * 10000)) < 1e-9;
-   weg = "(double) macht a zur Gleitpunktzahl: " + a + " : " + b + " = " + (exakt ? komma(a / b) : komma((a / b).toFixed(4)) + "…") + "; F2 zeigt zwei Nachkommastellen: " + aus + "."; }
- else if (typ === "genau") { b = eins([2, 4, 5]); while (a % b === 0) a++; code = "int a = " + a + ";\nint b = " + b + ";\nConsole.WriteLine((double)a / b);";
-   aus = komma(a / b); weg = "Mit dem cast-Operator rechnet C# mit Nachkommastellen: " + a + " : " + b + " = " + aus + "."; }
- else if (typ === "summeeuro") { code = kopf + "Console.WriteLine(a + b + \" Euro\");"; aus = (a + b) + " Euro";
-   weg = "Von links nach rechts: a + b sind zwei Zahlen, also " + a + " + " + b + " = " + (a + b) + "; erst dann wird \" Euro\" angehängt."; }
- else if (typ === "cast") { var n = z(2, 9), k = eins([1, 2, 3, 4, 6, 7, 8, 9]); code = "double x = " + n + "." + k + ";\nConsole.WriteLine((int)x);";
-   aus = String(n); weg = "(int) lässt die Nachkommastellen weg, gerundet wird nicht: " + n + "," + k + " wird " + n + "."; }
- else { var s = z(61, 599); while (s % 60 === 0) s++; code = "int sekunden = " + s + ";\nConsole.WriteLine(sekunden / 60 + \" min \" + sekunden % 60 + \" s\");";
-   aus = Math.floor(s / 60) + " min " + (s % 60) + " s"; weg = s + " = " + Math.floor(s / 60) + " · 60 + " + (s % 60) + ": / ergibt die ganzen Minuten, % den Rest in Sekunden."; }
- return { art: "text", frage: "Was steht im Konsolenfenster?", code: code, loesung: aus, weg: weg, label: "Im Konsolenfenster steht" };
-}
+var FRAGE_A = "Was steht im Konsolenfenster?";
+V.ausgabe[1] = [
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(a + b);", a + b, a + " + " + b + " = " + (a + b) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(a * b);", a * b, a + " · " + b + " = " + (a * b) + "."); },
+ function () { var a = z(12, 40), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(a - b);", a - b, a + " − " + b + " = " + (a - b) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"Ergebnis: \" + (a + b));", "Ergebnis: " + (a + b),
+   "Die Klammer wird zuerst gerechnet: " + a + " + " + b + " = " + (a + b) + "; dann wird die Zahl an den Text gehängt."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"{0} und {1}\", a, b);", a + " und " + b,
+   "{0} ist der erste Wert hinter der Zeichenkette (a), {1} der zweite (b)."); },
+ function () { var a = z(2, 40); return A("int anzahl = " + a + ";\nConsole.Write(\"Anzahl: \");\nConsole.WriteLine(anzahl);", "Anzahl: " + a,
+   "Write schreibt ohne Zeilenumbruch, darum steht der Wert von anzahl in derselben Zeile direkt hinter dem Text."); },
+ function () { var a = z(2, 40); return A("int anzahl = " + a + ";\nConsole.WriteLine(\"anzahl\");", "anzahl",
+   "In Anführungszeichen steht eine Zeichenkette: Ausgegeben wird das Wort anzahl, nicht der Wert der Variable."); },
+ function () { var a = z(2, 30), b = z(2, 30); if (a === b) return null; return A("int x = " + a + ";\nx = " + b + ";\nConsole.WriteLine(x);", b,
+   "Die Wertzuweisung <code>x = " + b + ";</code> ersetzt den bisherigen Wert " + a + "."); },
+ function () { var a = z(2, 30), b = z(2, 30); if (a === b) return null; return A("int x = " + a + ";\nint y = x;\nx = " + b + ";\nConsole.WriteLine(y);", a,
+   "y bekommt eine Kopie des Werts von x, also " + a + ". Die spätere Zuweisung an x ändert y nicht."); },
+ function () { var o = eins(["Ulm", "Biberach", "Ehingen", "Laupheim", "Blaubeuren"]); return A("string ort = \"" + o + "\";\nConsole.WriteLine(\"Ort: \" + ort);", "Ort: " + o,
+   "+ hängt den Wert der Variable ort an den Text; die Variable steht ohne Anführungszeichen."); },
+ function () { var n = z(1, 9), k = eins(["5", "25", "75"]); return A("double laenge = " + n + "." + k + ";\nConsole.WriteLine(laenge);", n + "," + k,
+   "Im Quellcode steht die Gleitpunktzahl mit Punkt, das Konsolenfenster zeigt sie mit Komma."); },
+ function () { var w = eins(["true", "false"]); return A("bool an = " + w + ";\nConsole.WriteLine(an);", w === "true" ? "True" : "False",
+   "Ein Wahrheitswert erscheint im Konsolenfenster als True oder False, mit großem Anfangsbuchstaben."); },
+ function () { var k = eins(["A", "B", "C", "D", "E"]); return A("char klasse = '" + k + "';\nConsole.WriteLine(\"Klasse \" + klasse);", "Klasse " + k,
+   "Das Zeichen wird ohne die einfachen Anführungszeichen an den Text gehängt."); },
+ function () { var c = z(2, 9), a = z(3, 12); return A("const int Faktor = " + c + ";\nint menge = " + a + ";\nConsole.WriteLine(menge * Faktor);", a * c,
+   "Die Konstante Faktor hat den Wert " + c + ": " + a + " · " + c + " = " + (a * c) + "."); },
+ function () { var p = eins([["Kabel", "trommel"], ["Steck", "dose"], ["Werk", "zeug"], ["Schalt", "plan"], ["Netz", "teil"]]);
+   return A("string vorn = \"" + p[0] + "\";\nstring hinten = \"" + p[1] + "\";\nConsole.WriteLine(vorn + hinten);", p[0] + p[1],
+   "+ hängt zwei Zeichenketten direkt aneinander, ohne Leerzeichen."); },
+ function () { var a = z(2, 40); return A("int wert = " + a + ";\nConsole.Write(\"Wert:\");\nConsole.WriteLine(wert);", "Wert:" + a,
+   "Im Text steht nach dem Doppelpunkt kein Leerzeichen, und Write macht keinen Zeilenumbruch: Der Wert folgt direkt auf den Doppelpunkt."); },
+ function () { var a = z(3, 19); return A("int a = " + a + ";\nConsole.WriteLine(\"{0} + {0} = {1}\", a, a + a);", a + " + " + a + " = " + (a + a),
+   "{0} steht zweimal für den ersten Wert (a), {1} für den zweiten: " + a + " + " + a + " = " + (a + a) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(a + \" + \" + b);", a + " + " + b,
+   "Hier wird nicht gerechnet: a wird an den Text \" + \" gehängt, dann b. Das Pluszeichen im Text ist nur ein Zeichen."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.Write(a);\nConsole.Write(b);\nConsole.WriteLine();", String(a) + String(b),
+   "Write macht weder einen Zeilenumbruch noch ein Leerzeichen: Die beiden Zahlen stehen direkt nebeneinander. Gerechnet wird nicht."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A("int x = " + a + ";\nx = x + " + b + ";\nConsole.WriteLine(x);", a + b,
+   "Rechts vom = steht der alte Wert von x: " + a + " + " + b + " = " + (a + b) + "; das Ergebnis wird der neue Wert von x."); }
+];
+V.ausgabe[2] = [
+ function () { var a = z(3, 19), b = z(2, 9), c = z(2, 6); return A(kopf(a, b) + "int c = " + c + ";\nConsole.WriteLine(a + b * c);", a + b * c,
+   "Punkt vor Strich: " + b + " · " + c + " = " + (b * c) + ", dann " + a + " + " + (b * c) + " = " + (a + b * c) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9), c = z(2, 6); return A(kopf(a, b) + "int c = " + c + ";\nConsole.WriteLine((a + b) * c);", (a + b) * c,
+   "Die Klammer zuerst: " + a + " + " + b + " = " + (a + b) + ", dann · " + c + " = " + ((a + b) * c) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"Summe: \" + a + b);", "Summe: " + a + b,
+   "+ arbeitet von links nach rechts: Erst wird a an den Text gehängt, dann b. Es wird nicht gerechnet. Richtig rechnen würde <code>\"Summe: \" + (a + b)</code>."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"{1} vor {0}\", a, b);", b + " vor " + a,
+   "{1} ist der zweite Wert (b), {0} der erste (a); die Reihenfolge im Text bestimmt der Index."); },
+ function () { var a = z(3, 19), b = eins([2, 3, 4, 5]); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return A(kopf(a, b) + "double d = a / b;\nConsole.WriteLine(d);", q,
+   "a / b ist eine Ganzzahldivision: " + zerl(a, b) + ". Erst das Ergebnis " + q + " wird in double umgewandelt; ohne Nachkommastellen zeigt das Konsolenfenster " + q + "."); },
+ function () { var a = z(10, 40), b = z(3, 9); if (a % b === 0) return null; return A(kopf(a, b) + "Console.WriteLine(\"Rest: \" + a % b);", "Rest: " + (a % b),
+   "% hat einen höheren Rang als +: zuerst " + a + " % " + b + " = " + (a % b) + " (" + zerl(a, b) + "), dann wird die Zahl an den Text gehängt."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"Produkt: \" + a * b);", "Produkt: " + (a * b),
+   "* hat einen höheren Rang als +: zuerst " + a + " · " + b + " = " + (a * b) + ", dann wird die Zahl an den Text gehängt."); },
+ function () { var a = z(10, 60), b = eins([3, 6, 7, 9]); if (a % b === 0) return null; var f = fx(a / b, 1); if (!f) return null;
+   return A(kopf(a, b) + "double d = (double)a / b;\nConsole.WriteLine(\"{0:F1}\", d);", f,
+   "(double) macht a zur Gleitpunktzahl: " + a + " : " + b + " = " + ab4(a / b) + "; F1 zeigt eine Nachkommastelle, gerundet: " + f + "."); },
+ function () { var a = z(10, 60); if (a % 3 === 0) return null; var f = fx(a / 3, 0); if (!f) return null;
+   return A("int a = " + a + ";\ndouble d = a / 3.0;\nConsole.WriteLine(\"{0:F0}\", d);", f,
+   "<code>3.0</code> ist eine Gleitpunktzahl: " + a + " : 3 = " + ab4(a / 3) + "; F0 zeigt keine Nachkommastelle und rundet die Anzeige: " + f + "."); },
+ function () { var a = z(10, 60); if (a % 3 === 0) return null; var r = Math.round(a / 3 * 10) / 10;
+   return A("int a = " + a + ";\ndouble d = a / 3.0;\nConsole.WriteLine(Math.Round(d, 1));", g15(r),
+   "Math.Round(d, 1) liefert den auf eine Nachkommastelle gerundeten Wert: " + a + " : 3 = " + ab4(a / 3) + ", gerundet " + g15(r) + ". Ohne Formatanweisung zeigt das Konsolenfenster ihn so."); },
+ function () { var a = z(3, 15), b = z(1, a); return A("int x = " + a + ";\nx = x * 2;\nx = x - " + b + ";\nConsole.WriteLine(x);", 2 * a - b,
+   "Zeile für Zeile: x = " + a + ", dann " + a + " · 2 = " + (2 * a) + ", dann " + (2 * a) + " − " + b + " = " + (2 * a - b) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(\"Summe:\\n\" + (a + b));", a + b,
+   "<code>\\n</code> beginnt eine neue Zeile: In Zeile 1 steht Summe:, in Zeile 2 der Wert der Klammer, " + a + " + " + b + " = " + (a + b) + ".",
+   { zeile: 2, frage: "Was steht in Zeile 2 des Konsolenfensters?" }); },
+ function () { var o = eins(["Uebung3", "Lager", "Messung", "Aufgabe7", "Werkstatt"]);
+   return A("string ordner = \"" + o + "\";\nConsole.WriteLine(\"C:\\\\Projekte\\\\\" + ordner);", "C:\\Projekte\\" + o,
+   "<code>\\\\</code> ist die Escapesequenz für einen Rückwärtsschrägstrich; im Konsolenfenster erscheint jeweils ein einzelner <code>\\</code>."); },
+ function () { var t = eins(["Taster", "Relais", "Schalter", "Sensor", "Motor"]);
+   return A("string bauteil = \"" + t + "\";\nConsole.WriteLine(\"Bauteil \\\"\" + bauteil + \"\\\"\");", "Bauteil \"" + t + "\"",
+   "<code>\\\"</code> setzt ein Anführungszeichen in den Text; davor und dahinter steht je eines um den Wert von bauteil."); },
+ function () { var p = z(1, 9) + eins([0.25, 0.5, 0.75]), m = z(2, 8);
+   return A("double preis = " + p + ";\nint menge = " + m + ";\nConsole.WriteLine(preis * menge);", g15(p * m),
+   "Ein Operand ist eine Gleitpunktzahl, darum rechnet C# mit Nachkommastellen: " + komma(p) + " · " + m + " = " + g15(p * m) + "; das Konsolenfenster zeigt keine überflüssigen Nullen."); },
+ function () { var e = String(eins([z(2, 9), z(10, 99)]));
+   return A("string s = Console.ReadLine();\nConsole.WriteLine(s + s);", e + e,
+   "ReadLine liefert eine Zeichenkette: + verkettet sie mit sich selbst, gerechnet wird nicht.",
+   { eingabe: [e], frage: "Der Benutzer tippt <b>" + e + "</b> ein und drückt die Eingabetaste. Was gibt die letzte Anweisung aus?" }); },
+ function () { var e = z(4, 25);
+   return A("string s = Console.ReadLine();\nint zahl = Convert.ToInt32(s);\nConsole.WriteLine(zahl * 2);", e * 2,
+   "Convert.ToInt32 wandelt die Zeichenkette in die Zahl " + e + " um: " + e + " · 2 = " + (e * 2) + ".",
+   { eingabe: [String(e)], frage: "Der Benutzer tippt <b>" + e + "</b> ein und drückt die Eingabetaste. Was gibt die letzte Anweisung aus?" }); },
+ function () { var a = z(2, 9), b = z(10, 19), c = z(20, 29);
+   return A(kopf(a, b) + "int c = " + c + ";\nConsole.WriteLine(\"{2}, {0}, {1}\", a, b, c);", c + ", " + a + ", " + b,
+   "Index 2 ist der dritte Wert (c), 0 der erste (a), 1 der zweite (b); gezählt wird ab 0."); },
+ function () { var c = eins([6, 12, 20, 24]), k = z(2, 9);
+   return A("const int ProKiste = " + c + ";\nint kisten = " + k + ";\nConsole.WriteLine(kisten * ProKiste + \" Flaschen\");", (k * c) + " Flaschen",
+   "* hat einen höheren Rang als +: zuerst " + k + " · " + c + " = " + (k * c) + ", dann wird \" Flaschen\" angehängt."); },
+ function () { var a = z(10, 50), p = z(3, 7); if (a % p === 0) return null;
+   return A("int liter = " + a + ";\nint personen = " + p + ";\nConsole.WriteLine(liter / personen);", Math.floor(a / p),
+   "Zwei ganze Zahlen: Ganzzahldivision, " + zerl(a, p) + ", also " + Math.floor(a / p) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9), c = z(2, 5);
+   return A(kopf(a, b) + "int c = " + c + ";\nConsole.WriteLine(\"Gesamt: \" + (a + b) * c);", "Gesamt: " + ((a + b) * c),
+   "Die Klammer zuerst: " + a + " + " + b + " = " + (a + b) + "; * hat einen höheren Rang als +, also " + (a + b) + " · " + c + " = " + ((a + b) * c) + "; erst dann wird die Zahl an den Text gehängt."); },
+ function () { var a = z(3, 19), b = z(2, 9);
+   return A(kopf(a, b) + "Console.Write(a + b);\nConsole.WriteLine(\" Teile\");", (a + b) + " Teile",
+   "In <code>Write(a + b)</code> stehen nur Zahlen: Es wird gerechnet, " + a + " + " + b + " = " + (a + b) + ". WriteLine hängt \" Teile\" in derselben Zeile an."); },
+ function () { var a = z(3, 19), b = z(2, 9);
+   return A(kopf(a, b) + "Console.WriteLine(a + \" + \" + b + \" = \" + (a + b));", a + " + " + b + " = " + (a + b),
+   "Von links: a wird an den Text \" + \" gehängt, ab da wird verkettet; nur die Klammer rechnet: " + a + " + " + b + " = " + (a + b) + "."); },
+ function () { var p = eins([["Strom", "kosten"], ["Mess", "wert"], ["Netz", "stecker"], ["Werk", "statt"], ["Schalt", "kasten"]]);
+   return A("string wort = \"" + p[0] + "\";\nwort = wort + \"" + p[1] + "\";\nConsole.WriteLine(wort);", p[0] + p[1],
+   "Rechts vom = wird an den alten Wert von wort der Text \"" + p[1] + "\" angehängt; das Ergebnis ist der neue Wert von wort."); },
+ function () { var w = eins(["true", "false"]);
+   return A("bool fertig = " + w + ";\nConsole.WriteLine(\"Fertig: \" + fertig);", "Fertig: " + (w === "true" ? "True" : "False"),
+   "+ hängt den Wahrheitswert als Text an: True oder False, mit großem Anfangsbuchstaben."); }
+];
+V.ausgabe[3] = [
+ function () { var a = z(3, 19), b = eins([3, 6, 7, 9]); if (a % b === 0) return null; var f = fx(a / b, 2); if (!f) return null;
+   return A(kopf(a, b) + "Console.WriteLine(\"{0:F2}\", (double)a / b);", f,
+   "(double) macht a zur Gleitpunktzahl: " + a + " : " + b + " = " + ab4(a / b) + "; F2 zeigt zwei Nachkommastellen: " + f + "."); },
+ function () { var a = z(3, 19), b = eins([2, 4, 5]); if (a % b === 0) return null;
+   return A(kopf(a, b) + "Console.WriteLine((double)a / b);", g15(a / b),
+   "Mit dem cast-Operator rechnet C# mit Nachkommastellen: " + a + " : " + b + " = " + g15(a / b) + "."); },
+ function () { var a = z(3, 19), b = z(2, 9); return A(kopf(a, b) + "Console.WriteLine(a + b + \" Euro\");", (a + b) + " Euro",
+   "Von links nach rechts: a + b sind zwei Zahlen, also " + a + " + " + b + " = " + (a + b) + "; erst dann wird \" Euro\" angehängt."); },
+ function () { var n = z(2, 9), k = eins([1, 2, 3, 4, 6, 7, 8, 9]); return A("double x = " + n + "." + k + ";\nConsole.WriteLine((int)x);", n,
+   "(int) lässt die Nachkommastellen weg, gerundet wird nicht: " + n + "," + k + " wird " + n + "."); },
+ function () { var s = z(61, 599); if (s % 60 === 0) return null;
+   return A("int sekunden = " + s + ";\nConsole.WriteLine(sekunden / 60 + \" min \" + sekunden % 60 + \" s\");", Math.floor(s / 60) + " min " + (s % 60) + " s",
+   s + " = " + Math.floor(s / 60) + " · 60 + " + (s % 60) + ": / ergibt die ganzen Minuten, % den Rest in Sekunden."); },
+ function () { var s = z(3601, 9999), h = Math.floor(s / 3600), r = s % 3600, m = Math.floor(r / 60);
+   return A("int s = " + s + ";\nConsole.WriteLine(\"{0} h {1} min {2} s\", s / 3600, s % 3600 / 60, s % 60);", h + " h " + m + " min " + (s % 60) + " s",
+   s + " = " + h + " · 3600 + " + r + " und " + r + " = " + m + " · 60 + " + (r % 60) + ": / 3600 liefert die ganzen Stunden, % 3600 den Rest, darin / 60 die Minuten und % 60 die Sekunden."); },
+ function () { var a = z(5, 39), b = eins([2, 4, 5]); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return A(kopf(a, b) + "double d = a / b * 1.0;\nConsole.WriteLine(d);", q,
+   "/ und * haben denselben Rang, gerechnet wird von links: a / b ist eine Ganzzahldivision (" + zerl(a, b) + "), erst dann · 1,0. Das Konsolenfenster zeigt " + q + "."); },
+ function () { var a = z(5, 39), b = eins([2, 4, 5]); if (a % b === 0) return null;
+   return A(kopf(a, b) + "double d = 1.0 * a / b;\nConsole.WriteLine(d);", g15(a / b),
+   "Von links: 1,0 · " + a + " ist eine Gleitpunktzahl, darum teilt C# danach mit Nachkommastellen: " + a + " : " + b + " = " + g15(a / b) + "."); },
+ function () { var c = z(11, 34); if (c % 5 === 0) return null; var p = c * 9, q = Math.floor(p / 5);
+   return A("int celsius = " + c + ";\ndouble fahrenheit = celsius * 9 / 5 + 32;\nConsole.WriteLine(fahrenheit);", q + 32,
+   "Von links: " + c + " · 9 = " + p + "; " + p + " / 5 ist eine Ganzzahldivision (" + zerl(p, 5) + "), also " + q + "; " + q + " + 32 = " + (q + 32) + ". Erst dieses Ergebnis wird double."); },
+ function () { var a = z(3, 19), b = z(2, 9);
+   return A(kopf(a, b) + "Console.WriteLine(a + b + \"\" + a + b);", String(a + b) + a + b,
+   "Von links: a + b sind zwei Zahlen, also " + a + " + " + b + " = " + (a + b) + "; dann wird die leere Zeichenkette angehängt, ab da wird verkettet: " + (a + b) + ", dann " + a + ", dann " + b + "."); },
+ function () { var e1 = z(10, 40), e2 = z(2, 9);
+   return A("string a = Console.ReadLine();\nstring b = Console.ReadLine();\nConsole.WriteLine(Convert.ToInt32(a) + b);", String(e1) + e2,
+   "Convert.ToInt32(a) ist die Zahl " + e1 + ", b bleibt eine Zeichenkette. + mit einer Zeichenkette verkettet: " + e1 + e2 + ". Gerechnet würde mit <code>Convert.ToInt32(a) + Convert.ToInt32(b)</code>.",
+   { eingabe: [String(e1), String(e2)], frage: "Der Benutzer tippt zuerst <b>" + e1 + "</b>, dann <b>" + e2 + "</b> ein. Was gibt die letzte Anweisung aus?" }); },
+ function () { var a = z(2, 19), b = z(2, 19); if (a === b) return null;
+   return A(kopf(a, b) + "a = b;\nb = a;\nConsole.WriteLine(a + \" \" + b);", b + " " + b,
+   "<code>a = b;</code> gibt a den Wert " + b + "; der alte Wert " + a + " ist damit verloren. <code>b = a;</code> kopiert dann " + b + " zurück: Beide sind " + b + "."); },
+ function () { var a = z(2, 19), b = z(2, 19); if (a === b) return null;
+   return A(kopf(a, b) + "int t = a;\na = b;\nb = t;\nConsole.WriteLine(a + \" \" + b);", b + " " + a,
+   "t merkt sich " + a + ". Dann bekommt a den Wert " + b + " und b den gemerkten Wert " + a + ": Die Werte sind getauscht."); },
+ function () { var n = z(100, 999), q = Math.floor(n / 10);
+   return A("int zahl = " + n + ";\nConsole.WriteLine(zahl / 10 % 10);", q % 10,
+   "/ und % haben denselben Rang, von links: " + n + " / 10 = " + q + " (die letzte Ziffer fällt weg), " + q + " % 10 = " + (q % 10) + ": die Zehnerziffer."); },
+ function () { var b = z(101, 9999); if (b % 100 === 0) return null;
+   return A("int betrag = " + b + ";\nConsole.WriteLine(\"{0} Euro und {1} Cent\", betrag / 100, betrag % 100);", Math.floor(b / 100) + " Euro und " + (b % 100) + " Cent",
+   zerl(b, 100) + ": / 100 liefert die ganzen Euro, % 100 die übrigen Cent."); },
+ function () { var a = z(4, 40); if (a % 3 === 0) return null; var r = Math.round(a / 3 * 10) / 10, f = fx(r, 2); if (!f) return null;
+   return A("int a = " + a + ";\ndouble d = Math.Round(a / 3.0, 1);\nConsole.WriteLine(\"{0:F2}\", d);", f,
+   a + " : 3 = " + ab4(a / 3) + "; Math.Round liefert den auf eine Nachkommastelle gerundeten Wert " + g15(r) + ", die Zuweisung speichert ihn in d; F2 zeigt ihn mit zwei Nachkommastellen: " + f + "."); },
+ function () { var n = z(20, 400); if (n * 19 % 100 === 0) return null; var p = n * 19;
+   return A("int netto = " + n + ";\nConsole.WriteLine(netto * 19 / 100);", Math.floor(p / 100),
+   "Von links: " + n + " · 19 = " + p + "; " + p + " / 100 ist eine Ganzzahldivision, die Nachkommastellen fallen weg: " + Math.floor(p / 100) + ". Genau wären es " + g15(p / 100) + "."); },
+ function () { var a = z(10, 60), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return A(kopf(a, b) + "Console.WriteLine(a / b * b);", q * b,
+   "Von links: " + a + " / " + b + " = " + q + " (Ganzzahldivision), " + q + " · " + b + " = " + (q * b) + "; der Rest " + (a % b) + " ist verloren, darum kommt nicht " + a + " heraus."); },
+ function () { var a = z(10, 60), b = eins([3, 6, 7, 9]); if (a % b === 0) return null; var f = fx(a / b, 2); if (!f) return null;
+   return A(kopf(a, b) + "Console.WriteLine(\"{0} : {1} = {2:F2}\", a, b, (double)a / b);", a + " : " + b + " = " + f,
+   "{0} und {1} sind a und b; {2:F2} ist der dritte Wert, (double)a / b = " + ab4(a / b) + ", mit zwei Nachkommastellen: " + f + "."); },
+ function () { var a = z(3, 19), b = z(2, 9);
+   return A(kopf(a, b) + "Console.Write(a + \"\\n\" + b);\nConsole.WriteLine(\" Stück\");", b + " Stück",
+   "Erst a, dann <code>\\n</code> (neue Zeile), dann b; Write macht am Ende keinen Zeilenumbruch, darum steht \" Stück\" in Zeile 2 direkt hinter " + b + ".",
+   { zeile: 2, frage: "Was steht in Zeile 2 des Konsolenfensters?" }); },
+ function () { var a = z(20, 99), b = eins([3, 6, 7, 9]); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return A("int flaschen = " + a + ";\nint proKiste = " + b + ";\ndouble kisten = (double)flaschen / proKiste;\nConsole.WriteLine((int)kisten + \" volle Kisten\");", q + " volle Kisten",
+   "kisten = " + a + " : " + b + " = " + ab4(a / b) + "; (int) lässt die Nachkommastellen weg, gerundet wird nicht: " + q + "."); },
+ function () { var a = z(4, 40); if (a % 3 === 0) return null; var r = Math.round(a / 3 * 100) / 100;
+   var f = fx(r * 3, 2); if (!f) return null;
+   return A("double preis = Math.Round(" + a + " / 3.0, 2);\nConsole.WriteLine(\"{0:F2}\", preis * 3);", f,
+   a + " : 3 = " + ab4(a / 3) + ", Math.Round liefert " + g15(r) + ", und die Zuweisung speichert diesen Wert in preis. Weitergerechnet wird mit dem gerundeten Wert: " + g15(r) + " · 3 = " + f + " statt " + a + ",00."); },
+ function () { var n = z(7, 29), k = z(1, 9), b = z(2, 5); if (n % b === 0) return null;
+   return A("double x = " + n + "." + k + ";\nConsole.WriteLine((int)x / " + b + ");", Math.floor(n / b),
+   "Der cast-Operator gilt nur für den Wert direkt dahinter: (int)x = " + n + "; " + n + " / " + b + " ist eine Ganzzahldivision: " + zerl(n, b) + ", also " + Math.floor(n / b) + "."); },
+ function () { var a = z(10, 40), b = z(3, 9), c = z(2, 5); if (a % b === 0) return null;
+   return A(kopf(a, b) + "int c = " + c + ";\nConsole.WriteLine(a % b * c);", (a % b) * c,
+   "% und * haben denselben Rang, gerechnet wird von links: " + a + " % " + b + " = " + (a % b) + ", dann " + (a % b) + " · " + c + " = " + ((a % b) * c) + "."); },
+ function () { var g = z(1, 9), k = z(1, 9), e = g + "." + k, w = Number(String(g) + String(k));
+   return A("double d = Convert.ToDouble(Console.ReadLine());\nConsole.WriteLine(d * 2);", w * 2,
+   "Mit deutscher Einstellung ist der Punkt das Tausendertrennzeichen; Convert.ToDouble überliest ihn: Aus " + e + " wird " + w + ", und " + w + " · 2 = " + (w * 2) + ".",
+   { eingabe: [e], frage: "Der Benutzer tippt <b>" + e + "</b> ein, mit Punkt statt Komma. Was gibt die letzte Anweisung aus?" }); }
+];
 
-/* ---------- Ganzzahldivision ---------- */
-function division() {
- var a = z(10, 99), b = z(2, 9);
- while (a % b === 0) a++;
- var q = Math.floor(a / b), r = a % b, typ, ausdruck, erg, weg, wert = false;
- typ = eins({ 1: ["div", "mod"], 2: ["div", "mod", "genau", "castklammer"], 3: ["genau", "castklammer", "mischung", "rueck"] }[stufe]);
- var zerl = a + " = " + q + " · " + b + " + " + r;
- if (typ === "div") { ausdruck = a + " / " + b; erg = String(q); weg = "Zwei ganze Zahlen: Ganzzahldivision, die Nachkommastellen fallen weg. " + zerl + ", also " + q + "."; }
- else if (typ === "mod") { ausdruck = a + " % " + b; erg = String(r); weg = "% liefert den Rest der Ganzzahldivision. " + zerl + ", also " + r + "."; }
- else if (typ === "genau") { b = eins([2, 4, 5]); while (a % b === 0) a++; ausdruck = "(double)" + a + " / " + b; erg = komma(a / b); wert = true;
-   weg = "Der cast-Operator macht " + a + " zur Gleitpunktzahl, dann wird mit Nachkommastellen geteilt: " + a + " : " + b + " = " + erg + "."; }
- else if (typ === "castklammer") { ausdruck = "(double)(" + a + " / " + b + ")"; erg = String(q); wert = true;
-   weg = "Die Klammer zuerst: " + a + " / " + b + " ist eine Ganzzahldivision (" + zerl + "), erst das Ergebnis " + q + " wird umgewandelt."; }
- else if (typ === "mischung") { var c = z(2, 5); ausdruck = a + " / " + b + " * " + c; erg = String(q * c);
-   weg = "/ und * haben denselben Rang, gerechnet wird von links nach rechts: " + a + " / " + b + " = " + q + " (Ganzzahldivision), dann · " + c + " = " + (q * c) + "."; }
- else { ausdruck = a + " / " + b + " * " + b + " + " + a + " % " + b; erg = String(a);
-   weg = a + " / " + b + " = " + q + ", " + q + " · " + b + " = " + (q * b) + ", " + a + " % " + b + " = " + r + ", also " + (q * b) + " + " + r + " = " + a + ": Ergebnis der Ganzzahldivision mal Teiler plus Rest ergibt wieder die Zahl."; }
- return { art: "text", frage: "Welchen Wert hat der Ausdruck in C#? (alle Zahlen ohne Punkt sind int)", code: ausdruck, loesung: erg, weg: weg, label: "Der Ausdruck hat den Wert", wert: wert };
-}
+/* ---------- Ganzzahldivision: Wert eines Ausdrucks ---------- */
+function D(ausdruck, erg, weg, wert) { return { ausdruck: ausdruck, erg: String(erg), weg: weg, wert: !!wert }; }
+V.division[1] = [
+ function () { var a = z(10, 99), b = z(2, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D(a + " / " + b, q, "Zwei ganze Zahlen: Ganzzahldivision, die Nachkommastellen fallen weg. " + zerl(a, b) + ", also " + q + "."); },
+ function () { var a = z(10, 99), b = z(2, 9); if (a % b === 0) return null;
+   return D(a + " % " + b, a % b, "% liefert den Rest der Ganzzahldivision. " + zerl(a, b) + ", also " + (a % b) + "."); },
+ function () { var a = z(2, 8), b = z(a + 1, 12);
+   return D(a + " / " + b, 0, a + " = 0 · " + b + " + " + a + ": " + b + " passt keinmal in " + a + ", also 0."); },
+ function () { var a = z(2, 8), b = z(a + 1, 12);
+   return D(a + " % " + b, a, a + " = 0 · " + b + " + " + a + ": Der Rest ist " + a + " selbst."); },
+ function () { var a = z(11, 99); if (a % 10 === 0) return null;
+   return D(a + " % 10", a % 10, zerl(a, 10) + ": % 10 liefert die letzte Ziffer, " + (a % 10) + "."); },
+ function () { var a = z(11, 99);
+   return D(a + " / 10", Math.floor(a / 10), zerl(a, 10) + ": / 10 lässt die letzte Ziffer weg, " + Math.floor(a / 10) + "."); },
+ function () { var a = z(10, 99);
+   return D(a + " % 2", a % 2, zerl(a, 2) + ": Bei einer geraden Zahl ist der Rest 0, bei einer ungeraden 1."); },
+ function () { var a = z(100, 999);
+   return D(a + " / 100", Math.floor(a / 100), zerl(a, 100) + ", also " + Math.floor(a / 100) + "."); },
+ function () { var a = z(101, 999); if (a % 100 === 0) return null;
+   return D(a + " % 100", a % 100, zerl(a, 100) + ", der Rest ist " + (a % 100) + "."); },
+ function () { var a = z(61, 599); if (a % 60 === 0) return null;
+   return D(a + " / 60", Math.floor(a / 60), zerl(a, 60) + ": / 60 liefert die ganzen Minuten, " + Math.floor(a / 60) + "."); }
+];
+V.division[2] = [
+ V.division[1][0], V.division[1][1],
+ function () { var a = z(10, 99), b = eins([2, 4, 5]); if (a % b === 0) return null;
+   return D("(double)" + a + " / " + b, g15(a / b), "Der cast-Operator macht " + a + " zur Gleitpunktzahl, dann wird mit Nachkommastellen geteilt: " + a + " : " + b + " = " + g15(a / b) + ".", true); },
+ function () { var a = z(10, 99), b = z(2, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D("(double)(" + a + " / " + b + ")", q, "Die Klammer zuerst: " + a + " / " + b + " ist eine Ganzzahldivision (" + zerl(a, b) + "), erst das Ergebnis " + q + " wird umgewandelt.", true); },
+ function () { var a = 2 * z(5, 49) + 1;
+   return D(a + " / 2.0", g15(a / 2), "<code>2.0</code> ist eine Gleitpunktzahl, darum wird mit Nachkommastellen geteilt: " + a + " : 2 = " + g15(a / 2) + ".", true); },
+ function () { var a = z(10, 99), b = eins([2, 4, 5]); if (a % b === 0) return null;
+   return D("1.0 * " + a + " / " + b, g15(a / b), "Von links: 1,0 · " + a + " ist eine Gleitpunktzahl; danach teilt C# mit Nachkommastellen: " + a + " : " + b + " = " + g15(a / b) + ".", true); },
+ function () { var a = z(5, 40), b = z(2, 30), c = z(2, 9); if ((a + b) % c === 0) return null; var s = a + b;
+   return D("(" + a + " + " + b + ") / " + c, Math.floor(s / c), "Die Klammer zuerst: " + a + " + " + b + " = " + s + "; " + s + " / " + c + " ist eine Ganzzahldivision: " + zerl(s, c) + ", also " + Math.floor(s / c) + "."); },
+ function () { var a = z(2, 20), b = z(10, 60), c = z(3, 9); if (b % c === 0) return null; var q = Math.floor(b / c);
+   return D(a + " + " + b + " / " + c, a + q, "Punkt vor Strich: " + b + " / " + c + " = " + q + " (Ganzzahldivision), dann " + a + " + " + q + " = " + (a + q) + "."); },
+ function () { var a = z(10, 40), b = z(10, 60), c = z(3, 9); if (b % c === 0) return null; var r = b % c;
+   return D(a + " - " + b + " % " + c, a - r, "% hat einen höheren Rang als −: " + b + " % " + c + " = " + r + " (" + zerl(b, c) + "), dann " + a + " − " + r + " = " + (a - r) + "."); },
+ function () { var a = z(10, 60), b = z(3, 9), c = z(2, 5); if (a % b === 0) return null; var r = a % b;
+   return D(a + " % " + b + " * " + c, r * c, "% und * haben denselben Rang, gerechnet wird von links: " + a + " % " + b + " = " + r + ", dann " + r + " · " + c + " = " + (r * c) + "."); },
+ function () { var a = z(3, 12), b = z(3, 12), c = z(5, 9), p = a * b; if (p % c === 0) return null;
+   return D(a + " * " + b + " % " + c, p % c, "Von links: " + a + " · " + b + " = " + p + ", dann " + p + " % " + c + " = " + (p % c) + " (" + zerl(p, c) + ")."); },
+ function () { var a = z(40, 99), b = z(2, 5), c = z(2, 5), q1 = Math.floor(a / b);
+   return D(a + " / " + b + " / " + c, Math.floor(q1 / c), "Von links: " + a + " / " + b + " = " + q1 + ", dann " + q1 + " / " + c + " = " + Math.floor(q1 / c) + ", beides Ganzzahldivisionen."); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D("(" + a + " / " + b + ") * " + b, q * b, "Die Klammer zuerst: " + a + " / " + b + " = " + q + " (Ganzzahldivision), dann " + q + " · " + b + " = " + (q * b) + "; der Rest " + (a % b) + " fehlt."); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D(a + " - " + a + " / " + b + " * " + b, a % b, "Punkt vor Strich, von links: " + a + " / " + b + " = " + q + ", " + q + " · " + b + " = " + (q * b) + ", dann " + a + " − " + (q * b) + " = " + (a % b) + ": Das ist der Rest, wie " + a + " % " + b + "."); },
+ function () { var a = z(30, 99), b = z(2, 4), c = z(2, 4), p = b * c; if (a % p === 0) return null;
+   return D(a + " / (" + b + " * " + c + ")", Math.floor(a / p), "Die Klammer zuerst: " + b + " · " + c + " = " + p + "; " + a + " / " + p + " ist eine Ganzzahldivision: " + zerl(a, p) + "."); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b), r = a % b;
+   return D(a + " % " + b + " + " + a + " / " + b, r + q, "% und / vor +: " + a + " % " + b + " = " + r + ", " + a + " / " + b + " = " + q + " (" + zerl(a, b) + "), also " + r + " + " + q + " = " + (r + q) + "."); },
+ function () { var a = z(10, 99), b = eins([2, 4, 5]); if (a % b === 0) return null;
+   return D(a + " / (double)" + b, g15(a / b), "(double)" + b + " ist eine Gleitpunktzahl, darum teilt C# mit Nachkommastellen: " + a + " : " + b + " = " + g15(a / b) + ".", true); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D(a + " / " + b + " * 1.0", q, "Von links: " + a + " / " + b + " = " + q + " ist schon eine Ganzzahldivision (" + zerl(a, b) + "); · 1,0 macht daraus nur noch die Gleitpunktzahl mit dem Wert " + q + ".", true); },
+ function () { var a = 2 * z(5, 49) + 1;
+   return D("(int)(" + a + " / 2.0)", Math.floor(a / 2), "Die Klammer zuerst: " + a + " : 2,0 = " + g15(a / 2) + "; (int) lässt die Nachkommastellen weg, gerundet wird nicht: " + Math.floor(a / 2) + "."); },
+ function () { var n = z(2, 49), k = z(1, 9);
+   return D("(int)" + n + "." + k, n, "(int) lässt die Nachkommastellen weg, gerundet wird nicht: " + n + "," + k + " wird " + n + "."); }
+];
+V.division[3] = [
+ V.division[2][2], V.division[2][3],
+ function () { var a = z(10, 99), b = z(3, 9), c = z(2, 5); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D(a + " / " + b + " * " + c, q * c, "/ und * haben denselben Rang, gerechnet wird von links nach rechts: " + a + " / " + b + " = " + q + " (Ganzzahldivision), dann · " + c + " = " + (q * c) + "."); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b), r = a % b;
+   return D(a + " / " + b + " * " + b + " + " + a + " % " + b, a, a + " / " + b + " = " + q + ", " + q + " · " + b + " = " + (q * b) + ", " + a + " % " + b + " = " + r + ", also " + (q * b) + " + " + r + " = " + a + ": Ergebnis der Ganzzahldivision mal Teiler plus Rest ergibt wieder die Zahl."); },
+ function () { var a = z(10, 60), b = z(3, 9), c = z(2, 5); if ((a * c) % b === 0 || a % b === 0) return null; var p = a * c;
+   return D(a + " * " + c + " / " + b, Math.floor(p / b), "Von links: " + a + " · " + c + " = " + p + ", dann " + p + " / " + b + " = " + Math.floor(p / b) + " (" + zerl(p, b) + "). Andersherum ergäbe " + a + " / " + b + " * " + c + " nur " + (Math.floor(a / b) * c) + "."); },
+ function () { var a = z(10, 99), b = z(3, 9), c = z(2, 5); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D("(double)(" + a + " / " + b + ") * " + c, q * c, "Die Klammer zuerst: " + a + " / " + b + " = " + q + " (Ganzzahldivision); (double) macht daraus eine Gleitpunktzahl, " + q + " · " + c + " = " + (q * c) + ".", true); },
+ function () { var a = z(10, 60), b = eins([2, 4]), c = z(2, 5); if (a % b === 0) return null;
+   return D("(double)" + a + " / " + b + " * " + c, g15(a / b * c), "(double) gilt für " + a + "; von links: " + a + " : " + b + " = " + g15(a / b) + ", dann · " + c + " = " + g15(a / b * c) + ".", true); },
+ function () { var a = z(20, 99), b = z(6, 12), c = z(2, 5), r1 = a % b; if (r1 === 0) return null;
+   return D(a + " % " + b + " % " + c, r1 % c, "Von links: " + a + " % " + b + " = " + r1 + " (" + zerl(a, b) + "), dann " + r1 + " % " + c + " = " + (r1 % c) + "."); },
+ function () { var a = z(20, 99), b = z(2, 5), c = z(3, 7), q = Math.floor(a / b);
+   return D(a + " / " + b + " % " + c, q % c, "/ und % haben denselben Rang, von links: " + a + " / " + b + " = " + q + ", dann " + q + " % " + c + " = " + (q % c) + "."); },
+ function () { var a = z(100, 999), h = Math.floor(a / 100), t = Math.floor(a / 10) % 10, e = a % 10;
+   return D(a + " / 100 + " + a + " / 10 % 10 + " + a + " % 10", h + t + e, "Hunderter: " + a + " / 100 = " + h + "; Zehner: " + a + " / 10 % 10 = " + t + "; Einer: " + a + " % 10 = " + e + "; zusammen " + h + " + " + t + " + " + e + " = " + (h + t + e) + ", die Quersumme."); },
+ function () { var a = z(100, 999), r = a % 100;
+   return D(a + " % 100 / 10", Math.floor(r / 10), "Von links: " + a + " % 100 = " + r + " (die letzten beiden Ziffern), " + r + " / 10 = " + Math.floor(r / 10) + ": die Zehnerziffer."); },
+ function () { var a = z(1000, 9999), r = a % 1000;
+   return D(a + " % 1000 / 100", Math.floor(r / 100), "Von links: " + a + " % 1000 = " + r + " (die letzten drei Ziffern), " + r + " / 100 = " + Math.floor(r / 100) + ": die Hunderterziffer."); },
+ function () { var a = z(10, 99); if (a % 4 === 0) return null; var q = Math.floor(a / 4);
+   return D("(int)(" + a + " / 4.0) * 4", q * 4, "Die Klammer zuerst: " + a + " : 4,0 = " + g15(a / 4) + "; (int) lässt die Nachkommastellen weg: " + q + "; " + q + " · 4 = " + (q * 4) + ", die größte durch 4 teilbare Zahl bis " + a + "."); },
+ function () { var a = z(10, 99), b = z(3, 9); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D("(int)((double)" + a + " / " + b + ")", q, "(double)" + a + " / " + b + " = " + ab4(a / b) + " mit Nachkommastellen; (int) schneidet sie ab: " + q + ", dasselbe wie " + a + " / " + b + "."); },
+ function () { var a = z(10, 60), b = z(5, 30), c = z(3, 9), s = a + b; if (s % c === 0) return null; var r = s % c;
+   return D("(" + a + " + " + b + ") % " + c + " * 2", r * 2, "Die Klammer zuerst: " + a + " + " + b + " = " + s + "; von links: " + s + " % " + c + " = " + r + ", " + r + " · 2 = " + (r * 2) + "."); },
+ function () { var s = z(3601, 9999), r = s % 3600;
+   return D(s + " % 3600 / 60", Math.floor(r / 60), "Von links: " + s + " % 3600 = " + r + " (die Sekunden nach den ganzen Stunden), " + r + " / 60 = " + Math.floor(r / 60) + ": die Minuten."); },
+ function () { var a = 2 * z(5, 49) + 1;
+   return D("(int)(" + a + " * 0.5)", Math.floor(a / 2), "Die Klammer zuerst: " + a + " · 0,5 = " + g15(a / 2) + "; (int) schneidet die Nachkommastellen ab: " + Math.floor(a / 2) + "."); },
+ function () { var a = z(10, 60), b = eins([2, 4]); if (a % b === 0) return null; var q = Math.floor(a / b);
+   return D("(double)" + a + " / " + b + " + " + a + " / " + b, g15(a / b + q), "Links mit (double): " + a + " : " + b + " = " + g15(a / b) + "; rechts eine Ganzzahldivision: " + a + " / " + b + " = " + q + "; zusammen " + g15(a / b) + " + " + q + " = " + g15(a / b + q) + ".", true); },
+ function () { var x = z(10, 40), b = eins([2, 4]), c = z(2, 5); if (x % b === 0) return null;
+   return D(x + ".0 / " + b + " * " + c, g15(x / b * c), x + ".0 ist eine Gleitpunktzahl: " + x + " : " + b + " = " + g15(x / b) + ", dann · " + c + " = " + g15(x / b * c) + ".", true); },
+ function () { var n = z(7, 29), k = z(1, 9), b = z(2, 5); if (n % b === 0) return null;
+   return D("(int)" + n + "." + k + " / " + b, Math.floor(n / b), "(int) gilt nur für " + n + "." + k + ": Das ergibt " + n + "; " + n + " / " + b + " ist eine Ganzzahldivision: " + zerl(n, b) + ", also " + Math.floor(n / b) + "."); }
+];
+
+/* ---------- Begriffe und Fehler: w[0] ist richtig, die Reihenfolge wird gemischt ---------- */
+var FEHLERART = ["Syntaxfehler", "Laufzeitfehler", "logischer Fehler"];
+var BEZ = ["gültig", "ungültig: beginnt mit einer Ziffer", "ungültig: enthält ein Leerzeichen", "ungültig: ist ein Schlüsselwort von C#"];
+function art(f, richtig, g, pruef) { var w = [richtig].concat(FEHLERART.filter(function (x) { return x !== richtig; })); return { f: f, w: w, g: g, pruef: pruef }; }
+function bez(name, richtig, g) { var w = [richtig].concat(BEZ.filter(function (x) { return x !== richtig; })); return { f: "Ist <code>" + esc(name) + "</code> als Bezeichner gültig?", w: w, g: g, pruef: { uebersetzt: ["int " + name + " = 1;"], ok: richtig === "gültig" } }; }
+var BG = {
+ 1: [{ f: "Ein Programm wird vor dem Start einmal ganz übersetzt; danach startet es, ohne dass der Quellcode neu übersetzt wird. Wer übersetzt so?", w: ["ein Compiler", "ein Interpreter", "der Debugger", "das Konsolenfenster"], g: "Ein Compiler übersetzt das ganze Programm, bevor es ausgeführt wird." },
+     { f: "Ein Programm wird Anweisung für Anweisung übersetzt, jeweils wenn sie an der Reihe ist. Wer übersetzt so?", w: ["ein Interpreter", "ein Compiler", "der Debugger", "die Fehlerliste"], g: "Ein Interpreter übersetzt jede Anweisung erst, wenn sie an der Reihe ist." },
+     { f: "In welcher Methode beginnt die Ausführung eines C#-Programms?", w: ["<code>Main</code>", "<code>WriteLine</code>", "<code>ReadLine</code>", "<code>Program</code>"], g: "Das Hauptprogramm <code>Main</code>: Hier beginnt die Ausführung, hier stehen Ihre Anweisungen. <code>Program</code> ist die Klasse." },
+     { f: "Welche Escapesequenz beginnt im Konsolenfenster eine neue Zeile?", w: ["<code>\\n</code>", "<code>\\t</code>", "<code>\\\"</code>", "<code>\\\\</code>"], g: "<code>\\n</code> steht für eine neue Zeile, <code>\\t</code> für einen Tabulator." },
+     { f: "Womit beginnt ein Kommentar, der bis zum Ende der Zeile reicht?", w: ["<code>//</code>", "<code>/*</code>", "<code>\\\\</code>", "<code>;</code>"], g: "<code>//</code> leitet einen Kommentar bis zum Ende der Zeile ein; <code>/*</code> beginnt einen Kommentar, den erst <code>*/</code> beendet." },
+     { f: "Welche Anweisung schreibt einen Text und macht danach keinen Zeilenumbruch?", w: ["<code>Console.Write</code>", "<code>Console.WriteLine</code>", "<code>Console.ReadLine</code>", "<code>Convert.ToInt32</code>"], g: "<code>Write</code> schreibt ohne Zeilenumbruch, <code>WriteLine</code> macht danach einen Zeilenumbruch." },
+     { f: "Was liefert <code>Console.ReadLine()</code> immer?", w: ["eine Zeichenkette (string)", "eine ganze Zahl (int)", "eine Gleitpunktzahl (double)", "einen Wahrheitswert (bool)"], g: "ReadLine liefert die eingetippten Zeichen als Zeichenkette, auch wenn es Ziffern sind; zum Rechnen wird konvertiert." },
+     art("Am Ende einer Anweisung fehlt das Semikolon. Welche Fehlerart ist das?", "Syntaxfehler", "Ein Verstoß gegen die Regeln der Sprache: Der Compiler meldet ihn (CS1002), das Programm startet nicht.", { uebersetzt: ["Console.WriteLine(\"Hallo\")"], codes: ["CS1002"] }),
+     art("Ein Programm soll die Fläche eines Rechtecks berechnen, rechnet aber <code>laenge + breite</code>. Es startet ohne Meldung. Welche Fehlerart ist das?", "logischer Fehler", "Das Programm läuft, liefert aber ein falsches Ergebnis; niemand meldet den Fehler."),
+     art("Der Benutzer tippt bei der Frage nach einer ganzen Zahl das Wort drei ein; das Programm bricht mit System.FormatException ab. Welche Fehlerart ist das?", "Laufzeitfehler", "Der Fehler tritt erst beim Ausführen auf: Das Programm bricht mit einer Ausnahme ab.", { lauf: "int zahl = Convert.ToInt32(Console.ReadLine());", eingabe: ["drei"], ausnahme: "System.FormatException" }),
+     { f: "Welches Sinnbild zeichnen Sie im Programmablaufplan für eine Eingabe?", w: ["Parallelogramm", "Rechteck", "abgerundetes Rechteck", "Pfeil"], g: "Ein- und Ausgabe zeichnen wir als Parallelogramm, eine Operation als Rechteck, Start und Ende als abgerundetes Rechteck." },
+     { f: "Welches Sinnbild steht im Programmablaufplan für Start oder Ende?", w: ["abgerundetes Rechteck", "Parallelogramm", "Rechteck", "Pfeil"], g: "Start und Ende: abgerundetes Rechteck; der Pfeil verbindet die Sinnbilder." },
+     { f: "Mit welcher Tastenkombination starten Sie ein Programm ohne Debugging?", w: ["Strg + F5", "F5", "F9", "F10"], g: "Strg + F5 startet ohne Debugging; dann bleibt das Konsolenfenster am Ende offen. F5 startet mit Debugging." }],
+ 2: [bez("2zaehler", BEZ[1], "Das erste Zeichen muss ein Buchstabe oder ein Unterstrich sein."),
+     bez("zaehler2", BEZ[0], "Es beginnt mit einem Buchstaben; danach dürfen Ziffern folgen."),
+     bez("laenge cm", BEZ[2], "Ein Leerzeichen gehört nicht zu einem Bezeichner."),
+     bez("double", BEZ[3], "<code>double</code> ist ein Schlüsselwort von C#."),
+     bez("_anzahl", BEZ[0], "Ein Unterstrich als erstes Zeichen ist erlaubt."),
+     bez("static", BEZ[3], "<code>static</code> ist ein Schlüsselwort von C#."),
+     { f: "Die Fehlerliste meldet CS0029, sinngemäß: Der Typ string kann nicht implizit in int konvertiert werden. Welche Anweisung verursacht das?", w: ["<code>int zahl = Console.ReadLine();</code>", "<code>int zahl = Convert.ToInt32(Console.ReadLine());</code>", "<code>string text = Console.ReadLine();</code>", "<code>double zahl = 5;</code>"], g: "ReadLine liefert eine Zeichenkette; eine int-Variable nimmt sie erst nach <code>Convert.ToInt32</code> auf.",
+       pruef: { uebersetzt: ["int zahl = Console.ReadLine();", "int zahl = Convert.ToInt32(Console.ReadLine());", "string text = Console.ReadLine();", "double zahl = 5;"], codes: ["CS0029", "", "", ""] } },
+     { f: "Die Fehlerliste meldet CS0266, sinngemäß: Der Typ double kann nicht implizit in int konvertiert werden. Welche Anweisung verursacht das?", w: ["<code>int anzahl = 2.5 * 4;</code>", "<code>double anzahl = 2 * 4;</code>", "<code>int anzahl = (int)(2.5 * 4);</code>", "<code>double anzahl = 2.5 * 4;</code>"], g: "<code>2.5 * 4</code> hat den Datentyp double, auch wenn der Wert 10 ist; der Compiler prüft den Datentyp, nicht den Wert. Soll der Wert genau bleiben, wird die Variable double; nur wer Nachkommastellen bewusst weglassen will, schreibt den cast-Operator.",
+       pruef: { uebersetzt: ["int anzahl = 2.5 * 4;", "double anzahl = 2 * 4;", "int anzahl = (int)(2.5 * 4);", "double anzahl = 2.5 * 4;"], codes: ["CS0266", "", "", ""] } },
+     { f: "Die Fehlerliste meldet CS0103: Der Name \"console\" ist im aktuellen Kontext nicht vorhanden. Was ist falsch?", w: ["Console ist klein geschrieben; C# unterscheidet Groß- und Kleinschreibung.", "Am Ende fehlt das Semikolon.", "Die Zeichenkette ist nicht beendet.", "Die Variable hat den falschen Datentyp."], g: "<code>console</code> gibt es nicht, nur <code>Console</code>.",
+       pruef: { uebersetzt: ["console.WriteLine(\"Hallo\");"], codes: ["CS0103"] } },
+     { f: "Welche Taste setzt in Visual Studio einen Haltepunkt in die Zeile, in der die Schreibmarke steht?", w: ["F9", "F5", "F10", "Strg + F5"], g: "F9 setzt den Haltepunkt (roter Punkt); man kann auch in den grauen Rand links neben die Zeile klicken." },
+     { f: "Der Debugger hält an. Was zeigt der gelbe Pfeil?", w: ["die Anweisung, bei der das Programm steht; sie ist noch nicht ausgeführt", "die Anweisung, die gerade ausgeführt wurde", "eine Anweisung mit Syntaxfehler", "den Haltepunkt"], g: "Der gelbe Pfeil zeigt die nächste Anweisung; sie ist noch nicht ausgeführt." },
+     { f: "Wo sehen Sie beim Debuggen die Werte aller Variablen?", w: ["im Fenster Lokal", "in der Fehlerliste", "im Projektmappen-Explorer", "im Konsolenfenster"], g: "Das Fenster Lokal zeigt alle Variablen mit ihren Werten, solange das Programm angehalten ist." },
+     { f: "Welche Taste führt beim Debuggen genau eine Anweisung aus (Prozedurschritt)?", w: ["F10", "F5", "F9", "Strg + F5"], g: "Der Prozedurschritt F10 führt genau eine Anweisung aus." },
+     { f: "Was erzeugt der C#-Compiler aus dem Quellcode?", w: ["Zwischencode in einer Datei, der Assembly (bei einer Konsolen-App eine .exe-Datei)", "Maschinencode, den der Prozessor sofort ausführt", "einen Programmablaufplan", "ein Struktogramm"], g: "Der C#-Compiler übersetzt in Zwischencode; erst beim Ausführen macht der Just-in-time-Compiler daraus Maschinencode." }],
+ 3: [{ f: "Bei <code>double d = Convert.ToDouble(Console.ReadLine());</code> tippt der Benutzer 0.5 ein, mit Punkt. Welchen Wert hat d danach?", w: ["5", "0,5", "0", "keinen: Das Programm bricht ab."], g: "Mit deutscher Einstellung ist der Punkt das Tausendertrennzeichen; Convert.ToDouble überliest ihn: Aus 0.5 wird 5.",
+       pruef: { lauf: "double d = Convert.ToDouble(Console.ReadLine());\nConsole.WriteLine(d);", eingabe: ["0.5"], aus: "5" } },
+     { f: "Bei <code>int alter = Convert.ToInt32(Console.ReadLine());</code> tippt der Benutzer 17,5 ein. Was geschieht?", w: ["Das Programm bricht mit System.FormatException ab.", "alter bekommt den Wert 17.", "alter bekommt den Wert 18.", "Der Compiler meldet einen Fehler."], g: "17,5 ist keine ganze Zahl: ein Laufzeitfehler. Der Compiler kennt die Eingabe nicht.",
+       pruef: { lauf: "int alter = Convert.ToInt32(Console.ReadLine());", eingabe: ["17,5"], ausnahme: "System.FormatException" } },
+     { f: "Nach <code>const int Tage = 7;</code> steht <code>Tage = 8;</code>. Was meldet die Fehlerliste?", w: ["CS0131: Links vom = muss eine Variable stehen.", "CS0029: string kann nicht in int konvertiert werden.", "CS1002: ; erwartet.", "nichts; Tage hat danach den Wert 8."], g: "Eine Konstante ist keine Variable: Ihr Wert lässt sich nach der Deklaration nicht mehr ändern.",
+       pruef: { uebersetzt: ["const int Tage = 7;\nTage = 8;"], codes: ["CS0131"] } },
+     { f: "Welche der beiden Anweisungen übersetzt der Compiler: <code>double d = 7;</code> und <code>int i = 7.0;</code>?", w: ["nur <code>double d = 7;</code>", "nur <code>int i = 7.0;</code>", "beide", "keine"], g: "Eine ganze Zahl lässt sich ohne Verlust in double umwandeln (implizite Typumwandlung). <code>7.0</code> ist eine Gleitpunktzahl; ohne cast-Operator meldet der Compiler CS0266.",
+       pruef: { uebersetzt: ["double d = 7;", "int i = 7.0;"], codes: ["", "CS0266"] } },
+     { f: "Welche Anweisung übersetzt der Compiler ohne Fehler?", w: ["<code>int x = (int)7.9;</code>", "<code>int x = 7.9;</code>", "<code>int x = \"7\";</code>", "<code>string x = 7;</code>"], g: "Mit dem cast-Operator wird 7,9 ausdrücklich in int umgewandelt (explizite Typumwandlung), x ist 7. Die anderen meldet der Compiler: CS0266 und zweimal CS0029.",
+       pruef: { uebersetzt: ["int x = (int)7.9;", "int x = 7.9;", "int x = \"7\";", "string x = 7;"], codes: ["", "CS0266", "CS0029", "CS0029"] } },
+     { f: "Ein Tippfehler steht in einer Anweisung, die nie an die Reihe kommt, und bleibt unbemerkt. Auf wen trifft das zu?", w: ["auf einen Interpreter", "auf einen Compiler", "auf beide", "auf keinen"], g: "Der Interpreter übersetzt eine Anweisung erst, wenn sie an der Reihe ist; der Compiler prüft vorher den ganzen Quellcode." },
+     { f: "Wer das Programm weitergibt, muss den Quellcode nicht mitgeben. Auf wen trifft das zu?", w: ["auf einen Compiler", "auf einen Interpreter", "auf beide", "auf keinen"], g: "Der Compiler erzeugt eine fertig übersetzte Datei; ein Interpreter braucht den Quellcode bei jedem Start." },
+     { f: "Wer übersetzt beim Ausführen eines C#-Programms den Zwischencode in Maschinencode?", w: ["der Just-in-time-Compiler", "der C#-Compiler", "der Debugger", "die Fehlerliste"], g: "Der C#-Compiler erzeugt den Zwischencode; erst beim Ausführen übersetzt ihn der Just-in-time-Compiler in Maschinencode." },
+     { f: "Beim Debuggen weicht nach dem Prozedurschritt zuerst <code>flaeche</code> vom Handwert ab, danach auch <code>kosten</code>. Wo steckt der Fehler?", w: ["in der Anweisung, die flaeche berechnet", "in der Anweisung, die kosten berechnet", "in der Ausgabeanweisung", "im Haltepunkt"], g: "Die erste Anweisung, nach der ein Wert nicht zum Handwert passt, enthält den Fehler; spätere falsche Werte sind oft nur Folgefehler." },
+     art("Ein Programm soll den Rabatt von 15 Prozent berechnen und rechnet <code>preis * 15</code> statt <code>preis * 0.15</code>. Es startet ohne Meldung. Welche Fehlerart ist das?", "logischer Fehler", "Der Quellcode ist gültig, das Programm läuft, aber das Ergebnis ist falsch; den Fehler findet nur, wer mit einem Handwert vergleicht."),
+     { f: "Warum zeigt das Fenster Lokal <code>2.5</code>, das Konsolenfenster aber 2,5?", w: ["Das Fenster Lokal zeigt Zahlen wie im Quellcode, mit Punkt.", "Der Wert im Fenster Lokal ist falsch.", "Das Konsolenfenster rundet.", "Im Fenster Lokal hat die Variable einen anderen Datentyp."], g: "Es ist derselbe Wert: Das Fenster Lokal schreibt ihn wie im Quellcode mit Punkt, das Konsolenfenster mit deutscher Einstellung mit Komma." },
+     { f: "Was macht der cast-Operator in <code>(int)9.99</code>?", w: ["Er lässt die Nachkommastellen weg: 9.", "Er rundet: 10.", "Er meldet einen Fehler.", "Er macht daraus die Zeichenkette \"9.99\"."], g: "(int) lässt die Nachkommastellen weg, gerundet wird nicht.",
+       pruef: { lauf: "Console.WriteLine((int)9.99);", aus: "9" } },
+     { f: "Welchen Wert speichert <code>double gerundet = Math.Round(2.678, 2);</code> in gerundet?", w: ["2,68", "2,67", "2,678", "3"], g: "Math.Round rundet auf zwei Nachkommastellen und liefert den gerundeten Wert zum Weiterrechnen: 2,68.",
+       pruef: { lauf: "double gerundet = Math.Round(2.678, 2);\nConsole.WriteLine(gerundet);", aus: "2,68" } },
+     { f: "Nach <code>double d = 10 / 3.0;</code> zeigt <code>Console.WriteLine(\"{0:F2}\", d);</code> den Wert 3,33 an. Welchen Wert hat d danach?", w: ["weiterhin 3,3333…; F2 rundet nur die Anzeige", "3,33", "3", "3,30"], g: "Die Formatanweisung rundet die Anzeige; der Wert in der Variable bleibt, wie er ist. Einen gerundeten Wert zum Weiterrechnen liefert Math.Round." },
+     { f: "Im Quellcode steht <code>/* außen /* innen */ außen */</code>. Was geschieht?", w: ["Der Compiler meldet Fehler: Kommentare mit /* und */ dürfen nicht ineinander stehen.", "Alles zwischen dem ersten /* und dem letzten */ ist Kommentar.", "Der innere Kommentar wird ausgegeben.", "Nichts; der Compiler ignoriert die Zeile."], g: "Das erste <code>*/</code> beendet den Kommentar; danach steht <code>außen */</code> als Quellcode da, und der ist ungültig.",
+       pruef: { uebersetzt: ["/* außen /* innen */ außen */"], codes: ["*"] } }]
+};
+[1, 2, 3].forEach(function (st) {
+ V.begriffe[st] = BG[st].map(function (b) {
+  return function () { return { art: "wahl", lang: true, frage: b.f, wahl: mischen(b.w), loesung: b.w[0], label: "Richtig ist", weg: b.g, pruef: b.pruef || null }; };
+ });
+});
 
 /* ---------- Ablauf ---------- */
 var karte = document.getElementById("karte");
+function erzeuge(mo, st, i) {
+ for (var k = 0; k < 200; k++) {
+  var a = V[mo][st][i]();
+  if (!a) continue;
+  if (mo === "ausgabe") a = { art: "text", frage: a.frage || FRAGE_A, code: a.code, loesung: a.aus, weg: a.weg, label: a.zeile ? "In Zeile " + a.zeile + " steht" : a.eingabe ? "Die letzte Anweisung gibt aus" : "Im Konsolenfenster steht", eingabe: a.eingabe || null, zeile: a.zeile || 0, wert: false };
+  else if (mo === "division") a = { art: "text", frage: "Welchen Wert hat der Ausdruck in C#? (alle Zahlen ohne Punkt sind int)", code: a.ausdruck, loesung: a.erg, weg: a.weg, label: "Der Ausdruck hat den Wert", wert: a.wert };
+  a.vorlage = i;
+  return a;
+ }
+ throw new Error("Vorlage " + mo + " " + st + " " + i + " liefert nichts");
+}
 function neueAufgabe() {
- aufgabe = modus === "datentyp" ? datentyp() : modus === "ausgabe" ? ausgabe() : division();
+ if (!beutel.length) beutel = mischen(V[modus][stufe].map(function (_, i) { return i; }));
+ aufgabe = erzeuge(modus, stufe, beutel.pop());
  nr++; beantwortet = false;
  var h = '<div class="kopf"><span>Aufgabe ' + nr + " von 10</span><span>richtig: " + richtig + " von " + (nr - 1) + "</span></div>";
  h += '<p class="frage">' + aufgabe.frage + "</p>";
  if (aufgabe.code) h += '<pre class="code">' + esc(aufgabe.code) + "</pre>";
  if (aufgabe.art === "wahl") {
-  h += '<div class="wahl">' + aufgabe.wahl.map(function (w) { return '<button type="button" data-antwort="' + w + '">' + w + "</button>"; }).join("") + "</div>";
+  h += '<div class="wahl' + (aufgabe.lang ? " lang" : "") + '">' + aufgabe.wahl.map(function (w, i) { return '<button type="button" data-i="' + i + '">' + w + "</button>"; }).join("") + "</div>";
  } else {
   h += '<div class="eingabe"><input id="antwort" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ihre Antwort">' +
        '<button type="button" class="haupt" id="pruefen">Prüfen</button></div>';
  }
  h += '<div id="rueck" class="rueck"></div><div class="leiste"><button type="button" id="weiter" disabled>Nächste Aufgabe</button></div>';
  karte.innerHTML = h;
- karte.querySelectorAll("[data-antwort]").forEach(function (b) { b.addEventListener("click", function () { pruefen(b.getAttribute("data-antwort")); }); });
+ karte.querySelectorAll("[data-i]").forEach(function (b) { b.addEventListener("click", function () { pruefen(aufgabe.wahl[+b.getAttribute("data-i")]); }); });
  var p = document.getElementById("pruefen"), ein = document.getElementById("antwort");
  if (p) { p.addEventListener("click", function () { pruefen(ein.value); }); ein.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); pruefen(ein.value); } }); ein.focus({ preventScroll: true }); }
  document.getElementById("weiter").addEventListener("click", weiter);
 }
-function norm(s) { return String(s).replace(/\s+$/, "").replace(/^\s+/, ""); }
+/* Typografische Anführungszeichen vom Handy zählen wie " (Ausbau 01.12.2026) */
+function norm(s) { return String(s).replace(/[„“”″]/g, "\"").replace(/\s+$/, "").replace(/^\s+/, ""); }
 function pruefen(antwort) {
  if (beantwortet) return;
  /* Ein leeres Feld zählt nicht als Antwort (Abnahme 26.09.2026) */
@@ -202,17 +642,20 @@ function pruefen(antwort) {
  var ok = norm(antwort) === aufgabe.loesung;
  /* Gleitpunktergebnis: nach dem WERT gefragt, 3,0 oder 8,50 ist derselbe Wert wie 3 oder 8,5 (Komma, nicht Punkt) */
  if (!ok && aufgabe.wert && /^-?\d+(,\d+)?$/.test(norm(antwort))) ok = Math.abs(parseFloat(norm(antwort).replace(",", ".")) - parseFloat(aufgabe.loesung.replace(",", "."))) < 1e-9;
- var punkt = !ok && (norm(antwort).replace(/\./g, ",") === aufgabe.loesung ||
+ var punkt = !ok && aufgabe.art === "text" && (norm(antwort).replace(/\./g, ",") === aufgabe.loesung ||
    (aufgabe.wert && /^-?\d+\.\d+$/.test(norm(antwort)) && Math.abs(parseFloat(norm(antwort)) - parseFloat(aufgabe.loesung.replace(",", "."))) < 1e-9));
  if (ok) richtig++;
  var r = document.getElementById("rueck");
  r.className = "rueck " + (ok ? "richtig" : "falsch");
  r.innerHTML = '<div class="titel">' + (ok ? "Richtig." : "Nicht richtig.") + "</div>" +
-   (ok ? "" : "<div>" + aufgabe.label + ": <span class=\"konsole\">" + esc(aufgabe.loesung) + "</span></div>") +
+   (ok ? "" : "<div>" + aufgabe.label + ": " + (aufgabe.lang ? "<b>" + aufgabe.loesung + "</b>" : "<span class=\"konsole\">" + esc(aufgabe.loesung) + "</span>") + "</div>") +
    (punkt ? "<div>" + (aufgabe.wert ? "Fast: Schreiben Sie den Wert mit Komma, nicht mit Punkt (" + (aufgabe.loesung.indexOf(",") < 0 ? aufgabe.loesung + " oder " + aufgabe.loesung + ",0" : aufgabe.loesung) + ")."
      : "Fast: Das Konsolenfenster zeigt Nachkommastellen mit Komma, nicht mit Punkt.") + "</div>" : "") +
    "<div>" + aufgabe.weg + "</div>";
- karte.querySelectorAll("[data-antwort], #pruefen").forEach(function (b) { b.disabled = true; });
+ karte.querySelectorAll("[data-i], #pruefen").forEach(function (b) { b.disabled = true; });
+ /* Auswahl: richtige Antwort grün, eine falsch gewählte rot (Ausbau 01.12.2026) */
+ karte.querySelectorAll("[data-i]").forEach(function (b) { var w = aufgabe.wahl[+b.getAttribute("data-i")];
+  if (w === aufgabe.loesung) b.classList.add("loes"); else if (w === antwort) b.classList.add("falschwahl"); });
  var w = document.getElementById("weiter"); w.disabled = false;
  if (nr >= 10) w.textContent = "Ergebnis der Runde";
  w.focus();
@@ -226,7 +669,7 @@ function weiter() {
  neueAufgabe();
 }
 function start() {
- nr = 0; richtig = 0;
+ nr = 0; richtig = 0; beutel = [];
  if (!modus) { karte.innerHTML = '<p class="hinweis">Noch keine Aufgabe: Wählen Sie oben eine Übungsart.</p>'; return; }
  neueAufgabe();
  // am Handy liegt die Aufgabe unter den Knöpfen: hinrollen (ohne Bewegung, wenn reduzierte Bewegung gewünscht ist)
@@ -249,20 +692,21 @@ document.querySelectorAll("[data-stufe]").forEach(function (b) {
 });
 document.getElementById("neu").addEventListener("click", start);
 
-/* Prüfhilfe (nicht sichtbar für Schüler): ?export=N legt N Aufgaben je Übungsart und Stufe als JSON ab, damit jede
+/* Prüfhilfe (nicht sichtbar für Schüler): ?export=N legt je Übungsart, Stufe und Vorlage N Aufgaben als JSON ab, damit jede
    erwartete Ausgabe am Compiler nachgeprüft werden kann. */
 (function () {
  var m = /[?&]export=(\d+)/.exec(location.search);
  if (!m) return;
  var n = parseInt(m[1], 10), aus = [];
- ["ausgabe", "division", "datentyp"].forEach(function (mo) {
+ ["datentyp", "ausgabe", "division", "begriffe"].forEach(function (mo) {
   [1, 2, 3].forEach(function (st) {
-   modus = mo; stufe = st;
-   for (var i = 0; i < n; i++) { var a = mo === "datentyp" ? datentyp() : mo === "ausgabe" ? ausgabe() : division(); aus.push({ modus: mo, stufe: st, code: a.code || "", frage: a.frage, loesung: a.loesung }); }
+   V[mo][st].forEach(function (_, i) {
+    var k = (mo === "datentyp" || mo === "begriffe") ? 1 : n;
+    for (var j = 0; j < k; j++) { var a = erzeuge(mo, st, i); aus.push({ modus: mo, stufe: st, vorlage: i, code: a.code || "", frage: a.frage, loesung: a.loesung, wahl: a.wahl || null, wert: !!a.wert, eingabe: a.eingabe || null, zeile: a.zeile || 0, pruef: a.pruef || null, weg: a.weg }); }
+   });
   });
  });
  var p = document.createElement("pre"); p.id = "export"; p.textContent = JSON.stringify(aus); document.body.appendChild(p);
- modus = null; stufe = 1;
 })();
 </script>
 </body></html>
