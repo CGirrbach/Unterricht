@@ -18,9 +18,11 @@ button{font:inherit;border:2px solid var(--kupfer);background:#fff;color:var(--k
 button.an{background:var(--kupfer);color:#fff}
 button.haupt{background:var(--ink);border-color:var(--ink);color:#fff}
 button:disabled{opacity:.45;cursor:default}
-a.knopf{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;text-decoration:none;border:2px solid var(--kupfer);background:var(--kupfer);color:#fff;border-radius:8px;padding:9px 14px;min-height:44px}
+a.knopf{touch-action:manipulation;display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;text-decoration:none;border:2px solid var(--kupfer);background:var(--kupfer);color:#fff;border-radius:8px;padding:9px 14px;min-height:44px}
 a.knopf svg{width:22px;height:22px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .download{background:var(--kupferhell);border-color:var(--kupfer)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+a.knopf.zweit{background:#fff;color:var(--kupfer)}
 .download p{margin:0 0 10px}
 .karte{border:2px solid var(--linie);border-radius:10px;padding:14px 16px;margin-top:14px}
 .karte .kopf{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#5A666F}
@@ -57,8 +59,12 @@ code{font-family:Consolas,'DejaVu Sans Mono',monospace;background:var(--hell);pa
  nach jeder Antwort sehen Sie den Lösungsweg. Zahlen mit Nachkommastellen schreiben Sie wie im Konsolenfenster mit Komma.</p>
  <div class="karte download">
   <p><b>Programmieren am Rechner:</b> 26 Programmierübungen zum Stand nach Einheit 1, jede mit Testläufen zum Vergleichen.
-  Bearbeiten Sie sie in Visual Studio.</p>
+  Bearbeiten Sie sie in Visual Studio. Die Lösungen zeigen zu jeder Übung Quelltext und Testläufe und, wo gerechnet wird, den
+  Rechenweg; öffnen Sie sie erst, wenn Ihr Programm läuft.</p>
+  <div class="knoepfe">
   <a class="knopf" href="B10_Programmieruebungen_Einheit1.pdf" download="B10_Programmieruebungen_Einheit1.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5l5 -5"/><path d="M5 20h14"/></svg>Programmierübungen herunterladen</a>
+  <a class="knopf zweit" href="B10_Programmieruebungen_Einheit1_Loesungen.pdf" download="B10_Programmieruebungen_Einheit1_Loesungen.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5l5 -5"/><path d="M5 20h14"/></svg>Lösungen herunterladen</a>
+  </div>
  </div>
  <div class="leiste" role="group" aria-label="Übungsart">
   <button type="button" data-modus="datentyp">Datentyp wählen</button>
