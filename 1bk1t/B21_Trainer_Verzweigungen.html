@@ -1,0 +1,1436 @@
+<!-- lehrmaterial -->
+<!-- materialtyp: simulation -->
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klassenarbeitstrainer 2: Verzweigungen (1BK1T Block 21)</title>
+<script type="application/json" id="sim-meta">{"art":"trainer","startwerte":{"modus":"keiner","stufe":1,"aufgabe":0},"loesungswerte":{"hinweis":"jede Aufgabe wird zufällig erzeugt und im Trainer selbst nachgerechnet"}}</script>
+<style>
+:root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--rot:#B23A33;--rothell:#FBEDEB;--gruen:#2F7D62;--gruenhell:#EBF2F0;--linie:#9AA5AE;--hell:#F4F6F8}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans','Segoe UI',Arial,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.45}
+header{border-bottom:4px solid var(--kupfer);padding:14px 18px 10px}
+header .reihe{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--kupfer);font-weight:700}
+header h1{margin:4px 0 0;font-size:24px}
+main{max-width:860px;margin:0 auto;padding:14px 18px 40px}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:inherit;border:2px solid var(--kupfer);background:#fff;color:var(--kupfer);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button.an{background:var(--kupfer);color:#fff}
+button.haupt{background:var(--ink);border-color:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.karte{border:2px solid var(--linie);border-radius:10px;padding:14px 16px;margin-top:14px}
+.karte .kopf{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#5A666F}
+pre.code{background:#F7F4F0;border-left:6px solid var(--kupfer);padding:10px 14px;font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:16px;white-space:pre;margin:8px 0}
+/* jede Codezeile ein Block: bricht sie am Handy um, steht die Fortsetzung eingerückt unter ihrem Anfang, nicht am linken Rand */
+.zl{display:block;white-space:pre-wrap;overflow-wrap:anywhere;text-indent:-2ch}
+@media (max-width:600px){pre.code{font-size:14px;padding:8px 10px}}
+code{font-family:Consolas,'DejaVu Sans Mono',monospace;background:var(--hell);padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+.frage{font-weight:700;margin:6px 0}
+.frage code{font-weight:400}
+.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.wahl button{font-family:Consolas,'DejaVu Sans Mono',monospace}
+.wahl.lang{grid-template-columns:1fr}
+.wahl.lang button{font-family:inherit;text-align:left;color:var(--ink)}
+.wahl.lang button code{background:transparent;padding:0}
+.wahl.ausgabe button{font-family:Consolas,'DejaVu Sans Mono',monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:#fff}
+.wahl.quell{grid-template-columns:1fr}
+.wahl.quell button{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:14px;text-align:left;color:var(--ink);background:#F7F4F0;line-height:1.35}
+@media (max-width:600px){.wahl.quell button{font-size:13px}}
+.wahl button.loes{border-color:var(--gruen);background:var(--gruenhell);color:var(--ink);opacity:1}
+.wahl button.falschwahl{border-color:var(--rot);background:var(--rothell);color:var(--ink);opacity:1}
+.eingabe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.eingabe textarea{font:inherit;border:2px solid var(--linie);border-radius:8px;padding:8px 10px;min-height:88px;flex:1 1 260px;resize:vertical}
+.rueck{margin-top:12px;padding:10px 14px;border-radius:8px;display:none}
+.rueck.richtig{display:block;background:var(--gruenhell);border-left:6px solid var(--gruen)}
+.rueck.falsch{display:block;background:var(--rothell);border-left:6px solid var(--rot)}
+.rueck.muster{display:block;background:var(--kupferhell);border-left:6px solid var(--kupfer)}
+.rueck .titel{font-weight:700}
+.rueck ol{margin:6px 0 0;padding-left:22px}
+.rueck li{margin:2px 0}
+.hinweis{font-size:14px;color:#5A666F}
+.konsole{background:#1A2530;color:#F4F6F8;font-family:Consolas,'DejaVu Sans Mono',monospace;padding:6px 12px;border-radius:4px;white-space:pre-wrap;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.bild{overflow-x:auto;margin:8px 0;padding-bottom:4px}
+.bild svg{display:block;color:var(--ink)}
+.wischen{display:none;margin:0 0 6px}
+.tab{border-collapse:collapse;margin:8px 0;font-size:15px}
+.tab th,.tab td{border:1px solid var(--linie);padding:4px 10px;text-align:left}
+.tab th{background:var(--hell)}
+.selbst{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Tafel (digitale Tafel, Vollbild ab 1500 px Breite): größer lesbar und mit dem Finger sicher zu treffen */
+@media (min-width:1500px){
+ body{font-size:24px}
+ header .reihe{font-size:17px}
+ header h1{font-size:36px}
+ main{max-width:1240px}
+ button{min-height:64px;padding:12px 20px;border-radius:12px}
+ pre.code{font-size:24px}
+ .karte .kopf,.hinweis{font-size:20px}
+ .wahl{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+ .wahl.quell button{font-size:21px}
+ .tab{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="reihe">1BK1T Informationstechnik · C# · Einheit 2 · Block 21</div>
+ <h1>Klassenarbeitstrainer 2: Verzweigungen</h1>
+</header>
+<main>
+ <p>Wählen Sie eine Übungsart und eine Stufe. Jede Runde hat 10 zufällige Aufgaben, keine kommt in einer Runde zweimal vor;
+ nach jeder Antwort sehen Sie den Lösungsweg. Bei den Verständnisfragen schreiben Sie zuerst Ihre Antwort und vergleichen sie dann
+ mit der Musterlösung.</p>
+ <div class="leiste" role="group" aria-label="Übungsart">
+  <button type="button" data-modus="bedingung">Bedingung auswerten</button>
+  <button type="button" data-modus="zweig">Zweig vorhersagen</button>
+  <button type="button" data-modus="stg">Struktogramm lesen</button>
+  <button type="button" data-modus="fall">Mehrfachauswahl: welcher Fall?</button>
+  <button type="button" data-modus="grenze">Grenzwerte wählen</button>
+  <button type="button" data-modus="verstaendnis">Verständnisfragen</button>
+  <button type="button" data-modus="gemischt">Alles gemischt</button>
+ </div>
+ <div class="leiste" role="group" aria-label="Stufe">
+  <button type="button" data-stufe="1" class="an">Stufe ① Grundlagen</button>
+  <button type="button" data-stufe="2">Stufe ② sicher anwenden</button>
+  <button type="button" data-stufe="3">Stufe ③ prüfungsnah</button>
+ </div>
+ <div id="karte" class="karte" aria-live="polite">
+  <p class="hinweis">Noch keine Aufgabe: Wählen Sie oben eine Übungsart.</p>
+ </div>
+ <div class="leiste">
+  <button type="button" id="neu">Neue Runde</button>
+ </div>
+ <p class="hinweis">Ohne Anmeldung, nichts wird gespeichert. Der Trainer ersetzt nicht das Übungsblatt; er ist zusätzlicher Übungsvorrat.</p>
+</main>
+<script>
+"use strict";
+/* Klassenarbeitstrainer 1BK1T, Block 21 (01.12.2026): Vorbereitung der Klassenarbeit 2 (Verzweigungen, Block 12 bis 20).
+   Bauform wie der Trainer aus Block 10: Übungsart und Stufe wählen, Runden zu 10 Aufgaben ohne Wiederholung (Ziehen ohne Zurücklegen),
+   Lösungsweg nach jeder Antwort, richtige Antwort grün, eine falsch gewählte rot. Jede Aufgabe entsteht aus einer Vorlage mit
+   Zufallswerten in einem plausiblen Bereich. Bedingungen, Programme, Struktogramme und Mehrfachauswahl kommen aus EINER Beschreibung
+   (Bausteine unten): aus ihr entstehen Quellcode, Struktogramm, erwartete Ausgabe und Lösungsweg, nach den Regeln von C#
+   (Ganzzahldivision, Rest, Vergleich von Zeichenketten mit Groß- und Kleinschreibung, else-if-Kette von oben nach unten, switch springt
+   zum Fall mit dem Wert). Jede Vorlage ist am Compiler geprüft (.NET 8, Sprachstand 7.3, deutsche Einstellung):
+   _bau/b21/messen_trainer.py liest die Prüfhilfe ?export=N und übersetzt jede exportierte Aufgabe. */
+window.__fehler = [];   // Skriptfehler sammeln (Bedientest trainer_test.py liest sie)
+window.addEventListener("error", function (e) { window.__fehler.push(String(e.message)); });
+var modus = null, stufe = 1, nr = 0, richtig = 0, aufgabe = null, beantwortet = false, beutel = [];
+var ZUF = Math.random;
+function z(a, b) { return a + Math.floor(ZUF() * (b - a + 1)); }
+function zd(a, b) { return z(Math.round(a * 10), Math.round(b * 10)) / 10; }          // eine Nachkommastelle
+function eins(l) { return l[Math.floor(ZUF() * l.length)]; }
+function mischen(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(ZUF() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function cd(s) { return "<code>" + esc(s) + "</code>"; }
+function bw(b) { return "<code>" + (b ? "true" : "false") + "</code>"; }
+function eindeutig(l) { var a = []; l.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; }
+function liste(z) { return "<ol>" + z.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+function sum(l) { return l.reduce(function (s, x) { return s + x; }, 0); }
+
+/* ---------- Variablen und Werte ---------- */
+function IV(n) { return { n: n, typ: "int" }; }
+function DV(n) { return { n: n, typ: "double" }; }
+function SV(n) { return { n: n, typ: "string" }; }
+function BV(n) { return { n: n, typ: "bool" }; }
+/* Wert im Quellcode (Punkt, Anführungszeichen) und im deutschen Text (Komma) */
+function lit(w, typ) {
+ if (typ === "double") return (Math.round(w * 10) / 10).toFixed(1);
+ if (typ === "string") return "\"" + w + "\"";
+ if (typ === "bool") return w ? "true" : "false";
+ return String(w);
+}
+function txt(w, typ) {
+ if (typ === "double") return (Math.round(w * 10) / 10).toFixed(1).replace(".", ",").replace("-", "−");
+ if (typ === "string") return "\"" + w + "\"";
+ if (typ === "bool") return w ? "true" : "false";
+ return String(w).replace("-", "−");
+}
+function einTxt(w, typ) { return typ === "double" ? (Math.round(w * 10) / 10).toFixed(1).replace(".", ",") : String(w); }   // so tippt der Benutzer (Minus als Bindestrich)
+function zahl(w) { return String(w).replace(".", ",").replace("-", "−"); }     // Zahl ohne feste Stellen im Text
+function dekl(v, w) { return v.typ + " " + v.n + " = " + lit(w, v.typ) + ";"; }
+function schritt(typ) { return typ === "double" ? 0.1 : 1; }
+function rund1(x) { return Math.round(x * 10) / 10; }
+function cmp(a, op, b) {
+ switch (op) {
+  case "<": return a < b; case ">": return a > b; case "<=": return a <= b; case ">=": return a >= b;
+  case "==": return a === b; case "!=": return a !== b;
+ }
+ throw new Error("Operator " + op);
+}
+function zerl(a, b) { return a + " = " + Math.floor(a / b) + " · " + b + " + " + (a % b); }
+
+/* ---------- Bedingungen: aus einer Beschreibung Quellcode (cs), Wert (f) und Lösungsweg (erkl, Liste von Sätzen) ---------- */
+function stringHinweis(a, op, b, r) {
+ return (!r && op === "==" && String(a).toLowerCase() === String(b).toLowerCase()) || (r && op === "!=" && String(a).toLowerCase() === String(b).toLowerCase())
+  ? " (Groß- und Kleinbuchstaben sind verschiedene Zeichen)" : "";
+}
+/* Variable op fester Wert */
+function VG(v, op, w) {
+ var cs = v.n + " " + op + " " + lit(w, v.typ);
+ return { art: "vgl", cs: cs, f: function (e) { return cmp(e[v.n], op, w); },
+  erkl: function (e) { var r = cmp(e[v.n], op, w);
+   return [cd(cs) + ": " + txt(e[v.n], v.typ) + " " + op + " " + txt(w, v.typ) + " ergibt " + bw(r) + (v.typ === "string" ? stringHinweis(e[v.n], op, w, r) : "") + "."]; } };
+}
+/* zwei Variablen */
+function VV(v1, op, v2) {
+ var cs = v1.n + " " + op + " " + v2.n;
+ return { art: "vgl", cs: cs, f: function (e) { return cmp(e[v1.n], op, e[v2.n]); },
+  erkl: function (e) { var r = cmp(e[v1.n], op, e[v2.n]);
+   return [cd(cs) + ": " + txt(e[v1.n], v1.typ) + " " + op + " " + txt(e[v2.n], v2.typ) + " ergibt " + bw(r) + "."]; } };
+}
+/* Rest: v % n op w */
+function VM(v, n, op, w) {
+ var cs = v.n + " % " + n + " " + op + " " + w;
+ return { art: "vgl", cs: cs, f: function (e) { return cmp(e[v.n] % n, op, w); },
+  erkl: function (e) { var x = e[v.n], r = cmp(x % n, op, w);
+   return [cd(v.n + " % " + n) + " = " + (x % n) + " (" + zerl(x, n) + "); " + (x % n) + " " + op + " " + w + " ergibt " + bw(r) + "."]; } };
+}
+/* Ganzzahldivision: v / n op w */
+function VD(v, n, op, w) {
+ var cs = v.n + " / " + n + " " + op + " " + w;
+ return { art: "vgl", cs: cs, f: function (e) { return cmp(Math.floor(e[v.n] / n), op, w); },
+  erkl: function (e) { var x = e[v.n], q = Math.floor(x / n), r = cmp(q, op, w);
+   return [cd(v.n + " / " + n) + " = " + q + " (Ganzzahldivision: " + zerl(x, n) + "); " + q + " " + op + " " + w + " ergibt " + bw(r) + "."]; } };
+}
+/* Rechnung links: cs der Rechnung, f(e) ihr Wert, rech(e) der Rechenweg als Text; typ der Rechnung für die Anzeige */
+function VR(csL, fL, rech, op, w, typ) {
+ var cs = csL + " " + op + " " + lit(w, typ);
+ return { art: "vgl", cs: cs, f: function (e) { return cmp(fL(e), op, w); },
+  erkl: function (e) { var x = fL(e), r = cmp(x, op, w);
+   return [cd(csL) + " = " + rech(e) + "; " + txt(x, typ) + " " + op + " " + txt(w, typ) + " ergibt " + bw(r) + "."]; } };
+}
+/* Variable vom Typ bool */
+function BW(v) {
+ return { art: "bool", cs: v.n, f: function (e) { return e[v.n]; },
+  erkl: function (e) { return [cd(v.n) + " hat den Wert " + bw(e[v.n]) + "."]; } };
+}
+function UND(a, b) {
+ var cs = (a.art === "oder" ? "(" + a.cs + ")" : a.cs) + " && " + (b.art === "oder" ? "(" + b.cs + ")" : b.cs);
+ return { art: "und", cs: cs, f: function (e) { return a.f(e) && b.f(e); },
+  erkl: function (e) {
+   var z = a.erkl(e);
+   if (!a.f(e)) return z.concat(["Die linke Seite von " + cd("&&") + " ergibt " + bw(false) + ", damit ergibt " + cd("&&") + " " + bw(false) + "; die rechte Seite ändert daran nichts."]);
+   z = z.concat(b.erkl(e));
+   return z.concat([b.f(e) ? "Beide Seiten von " + cd("&&") + " ergeben " + bw(true) + ", also " + bw(true) + "."
+                           : "Die rechte Seite von " + cd("&&") + " ergibt " + bw(false) + ", also " + bw(false) + "."]);
+  } };
+}
+function ODER(a, b) {
+ var cs = (a.art === "und" ? "(" + a.cs + ")" : a.cs) + " || " + (b.art === "und" ? "(" + b.cs + ")" : b.cs);
+ return { art: "oder", cs: cs, f: function (e) { return a.f(e) || b.f(e); },
+  erkl: function (e) {
+   var z = a.erkl(e);
+   if (a.f(e)) return z.concat(["Die linke Seite von " + cd("||") + " ergibt " + bw(true) + ", damit ergibt " + cd("||") + " " + bw(true) + "; die rechte Seite ändert daran nichts."]);
+   z = z.concat(b.erkl(e));
+   return z.concat([b.f(e) ? "Die rechte Seite von " + cd("||") + " ergibt " + bw(true) + ", also " + bw(true) + "."
+                           : "Beide Seiten von " + cd("||") + " ergeben " + bw(false) + ", also " + bw(false) + "."]);
+  } };
+}
+function NICHT(a) {
+ var cs = a.art === "bool" ? "!" + a.cs : "!(" + a.cs + ")";
+ return { art: "nicht", cs: cs, f: function (e) { return !a.f(e); },
+  erkl: function (e) { return a.erkl(e).concat([cd("!") + " kehrt " + bw(a.f(e)) + " um: " + cd(cs) + " ergibt " + bw(!a.f(e)) + "."]); } };
+}
+
+/* ---------- Programme: aus einer Beschreibung Quellcode, Struktogramm, Ausgabe und Lösungsweg ---------- */
+var KNOTEN = 0;
+function AUS(t) { return { k: "aus", t: t, id: ++KNOTEN }; }                       // Console.WriteLine("t");
+function AUSV(cs, f, stg) { return { k: "ausv", cs: cs, f: f, stg: stg, id: ++KNOTEN }; }   // Console.WriteLine(cs); Ausgabe f(e)
+function SCHREIB(t) { return { k: "schreib", t: t, id: ++KNOTEN }; }               // Console.Write("t");
+function SETZE(v, cs, f) { return { k: "setze", v: v, cs: cs, f: f, id: ++KNOTEN }; } // v = cs;
+function WENN(b, ja, nein) { return { k: "wenn", b: b, ja: ja, nein: nein || null, id: ++KNOTEN }; }
+function KETTE(zw, sonst) { return { k: "kette", zw: zw, sonst: sonst || null, id: ++KNOTEN }; }
+/* Mehrfachauswahl: cs der Variablen oder des Ausdrucks, f(e) sein Wert, typ der Werte hinter case */
+function FALL(cs, f, typ, faelle, sonst) { return { k: "fall", cs: cs, f: f, typ: typ, faelle: faelle, sonst: sonst || null, id: ++KNOTEN }; }
+
+function quell(knoten, t) {
+ var p = new Array(4 * (t || 0) + 1).join(" "), zl = [];
+ knoten.forEach(function (n) {
+  if (n.k === "aus") zl.push(p + "Console.WriteLine(\"" + n.t + "\");");
+  else if (n.k === "ausv") zl.push(p + "Console.WriteLine(" + n.cs + ");");
+  else if (n.k === "schreib") zl.push(p + "Console.Write(\"" + n.t + "\");");
+  else if (n.k === "setze") zl.push(p + n.v.n + " = " + n.cs + ";");
+  else if (n.k === "wenn") {
+   zl.push(p + "if (" + n.b.cs + ")", p + "{"); zl = zl.concat(quell(n.ja, (t || 0) + 1)); zl.push(p + "}");
+   if (n.nein) { zl.push(p + "else", p + "{"); zl = zl.concat(quell(n.nein, (t || 0) + 1)); zl.push(p + "}"); }
+  } else if (n.k === "kette") {
+   n.zw.forEach(function (w, i) { zl.push(p + (i ? "else if (" : "if (") + w[0].cs + ")", p + "{"); zl = zl.concat(quell(w[1], (t || 0) + 1)); zl.push(p + "}"); });
+   if (n.sonst) { zl.push(p + "else", p + "{"); zl = zl.concat(quell(n.sonst, (t || 0) + 1)); zl.push(p + "}"); }
+  } else if (n.k === "fall") {
+   zl.push(p + "switch (" + n.cs + ")", p + "{");
+   n.faelle.forEach(function (f) { zl.push(p + "    case " + lit(f[0], n.typ) + ":"); zl = zl.concat(quell(f[1], (t || 0) + 2)); zl.push(p + "        break;"); });
+   if (n.sonst) { zl.push(p + "    default:"); zl = zl.concat(quell(n.sonst, (t || 0) + 2)); zl.push(p + "        break;"); }
+   zl.push(p + "}");
+  }
+ });
+ return zl;
+}
+function code(knoten) { return quell(knoten, 0).join("\n"); }
+
+/* Ausführen: st.aus (Konsolenfenster), st.weg (Lösungsweg), st.bed (geprüfte Bedingungen), st.ids (gelaufene Strukturblöcke).
+   form "code" oder "stg" für die Wörter im Lösungsweg. */
+function fuehre(knoten, e, st, form) {
+ var stg = form === "stg";
+ knoten.forEach(function (n) {
+  if (n.k === "aus") { st.aus += n.t + "\n"; st.ids.push(n.id); }
+  else if (n.k === "ausv") { st.aus += n.f(e) + "\n"; st.ids.push(n.id); }
+  else if (n.k === "schreib") { st.aus += n.t; st.ids.push(n.id); st.weg.push(cd("Console.Write(\"" + n.t + "\");") + " schreibt ohne Zeilenumbruch; die nächste Ausgabe steht in derselben Zeile."); }
+  else if (n.k === "setze") { e[n.v.n] = n.f(e); st.ids.push(n.id); st.weg.push(cd(n.v.n + " = " + n.cs) + ": " + cd(n.v.n) + " hat jetzt den Wert " + txt(e[n.v.n], n.v.typ) + "."); }
+  else if (n.k === "wenn") {
+   var r = n.b.f(e); st.bed++;
+   st.weg = st.weg.concat(n.b.erkl(e));
+   st.weg.push(r ? (stg ? "Weiter in der Spalte wahr." : "Der Anweisungsblock hinter " + cd("if") + " läuft.")
+                 : (n.nein ? (stg ? "Weiter in der Spalte falsch." : "Der Anweisungsblock hinter " + cd("else") + " läuft.")
+                           : (stg ? "Die Spalte falsch ist leer; weiter unter der Verzweigung." : "C# überspringt den Anweisungsblock hinter " + cd("if") + ".")));
+   if (r) fuehre(n.ja, e, st, form); else if (n.nein) fuehre(n.nein, e, st, form);
+  } else if (n.k === "kette") {
+   var gefunden = false;
+   for (var i = 0; i < n.zw.length; i++) {
+    var b = n.zw[i][0], ok = b.f(e); st.bed++;
+    st.weg = st.weg.concat(b.erkl(e));
+    if (ok) {
+     st.weg.push(stg ? "Weiter in der Spalte wahr dieser Verzweigung" + (i < n.zw.length - 1 || n.sonst ? "; die Bedingungen darunter prüft das Programm nicht mehr." : ".")
+                     : "Der Anweisungsblock hinter dieser Bedingung läuft" + (i < n.zw.length - 1 || n.sonst ? "; die Bedingungen darunter prüft C# nicht mehr." : "."));
+     fuehre(n.zw[i][1], e, st, form); gefunden = true; break;
+    }
+   }
+   if (!gefunden) {
+    if (n.sonst) { st.weg.push(stg ? "Keine Bedingung ergibt " + bw(true) + ": Es läuft die Spalte falsch der letzten Verzweigung." : "Keine Bedingung ergibt " + bw(true) + ": Der Anweisungsblock hinter dem letzten " + cd("else") + " läuft."); fuehre(n.sonst, e, st, form); }
+    else st.weg.push("Keine Bedingung ergibt " + bw(true) + ", und es gibt kein " + cd("else") + ": Die Kette gibt nichts aus.");
+   }
+  } else if (n.k === "fall") {
+   var w = n.f(e), treffer = null;
+   n.faelle.forEach(function (f) { if (treffer === null && f[0] === w) treffer = f; });
+   var wert = n.cs.indexOf(" ") >= 0 ? cd(n.cs) + " ergibt " + txt(w, n.typ) : cd(n.cs) + " hat den Wert " + txt(w, n.typ);
+   if (treffer) { st.weg.push(wert + ": " + (stg ? "Es läuft die Spalte mit dem Wert " + cd(lit(w, n.typ)) + "." : "C# springt zum Fall " + cd("case " + lit(w, n.typ) + ":") + " und führt ihn bis " + cd("break") + " aus.")); fuehre(treffer[1], e, st, form); }
+   else if (n.sonst) {
+    st.weg.push(wert + ": " + (n.typ === "string" && n.faelle.some(function (f) { return String(f[0]).toLowerCase() === String(w).toLowerCase(); })
+      ? "Kein Fall hat genau diesen Wert (Groß- und Kleinbuchstaben sind verschiedene Zeichen); " : "Kein Fall hat diesen Wert; ")
+      + (stg ? "es läuft die Spalte default." : "es laufen die Anweisungen hinter " + cd("default") + "."));
+    fuehre(n.sonst, e, st, form);
+   } else st.weg.push(wert + ": Kein Fall passt, und es gibt kein " + cd("default") + ".");
+  }
+ });
+ return st;
+}
+function laufe(knoten, env, form) {
+ var e = {}; for (var k in env) e[k] = env[k];
+ return fuehre(knoten, e, { aus: "", weg: [], bed: 0, ids: [] }, form || "code");
+}
+/* Ausgabe ohne den letzten Zeilenumbruch, leer als eigener Text */
+var LEER = "(keine Ausgabe)";
+function ausText(a) { a = a.replace(/\n$/, ""); return a === "" ? LEER : a; }
+
+/* ---------- Struktogramm: Elemente aus der Beschreibung ---------- */
+function stgEl(knoten, zweizeilig) {
+ return knoten.map(function (n) {
+  if (n.k === "aus") return { t: zweizeilig ? "Ausgabe:\n\"" + n.t + "\"" : "Ausgabe: \"" + n.t + "\"", id: n.id };
+  if (n.k === "ausv") return { t: "Ausgabe: " + (n.stg || n.cs), id: n.id };
+  if (n.k === "schreib") return { t: "Ausgabe: \"" + n.t + "\"", id: n.id };
+  if (n.k === "setze") return { t: n.v.n + " = " + n.cs, id: n.id };
+  if (n.k === "wenn") return ["wenn", n.b.cs, stgEl(n.ja, zweizeilig), stgEl(n.nein || [], zweizeilig)];
+  if (n.k === "kette") {
+   var rest = n.sonst ? stgEl(n.sonst, zweizeilig) : [];
+   for (var i = n.zw.length - 1; i >= 0; i--) rest = [["wenn", n.zw[i][0].cs, stgEl(n.zw[i][1], zweizeilig), rest]];
+   return rest[0];
+  }
+  if (n.k === "fall") return ["fall", n.cs, n.faelle.map(function (f) { return [lit(f[0], n.typ), stgEl(f[1], zweizeilig)]; }), stgEl(n.sonst || [], zweizeilig)];
+  throw new Error(n.k);
+ });
+}
+/* Zeichnung nach DIN 66261 wie _werkzeuge/pap_svg.py (struktogramm_tief, struktogramm_fall): Bedingung im Dreieck, links wahr, rechts
+   falsch; Mehrfachauswahl mit der Variablen über der Schräge, je Fall eine Spalte, default rechts; kürzere Spalten wachsen nach unten.
+   aktiv: Liste der Kennungen gelaufener Strukturblöcke (nach der Antwort hell hinterlegt). */
+var STG = { S: 12, H: 26, KOPF: 44, LEER: 70, MINW: 96, POL: 10, RAND: 3, ZPX: 7.25, BAND: 12 };
+function stgSvg(el, titel, aktiv) {
+ aktiv = aktiv || [];
+ var S = STG.S, ZH = S * 1.3, teile = [];
+ var MONO = "font-family:Consolas,'DejaVu Sans Mono',monospace", SANS = "font-family:'Noto Sans','DejaVu Sans',sans-serif";
+ function fest(s) { return s.replace(/"[^"]*"/g, function (m) { return m.replace(/ /g, " "); }); }
+ function tw(s) { return s.length * STG.ZPX * S / 12; }
+ function zeilen(s) { return String(s).split("\n"); }
+ function tb(s) { return Math.max.apply(null, zeilen(s).map(tw)) + 2 * STG.POL; }
+ function bh(s) { return STG.H + (zeilen(s).length - 1) * ZH; }
+ function kt() { return 3 + S * 0.9 + S * 0.25; }
+ function bedMin(b) { var x = tw(b); return Math.max(x + 110, (x + 12) / (1 - kt() / STG.KOPF)); }
+ function text(x, y, s, gr, fam, anker, fett) {
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" style="text-anchor:' + anker + ';font-size:' + gr + 'px;' + fam + ';fill:currentColor;stroke:none;font-weight:' + (fett ? 700 : 400) + ';letter-spacing:0">' + esc(s) + '</text>';
+ }
+ function istBlock(e) { return !Array.isArray(e); }
+ function bedarf(folge, leer) { return folge.length ? Math.max.apply(null, folge.map(bedarfEl)) : leer; }
+ function spalten(e) { return [Math.max(bedarf(e[2], STG.MINW), STG.MINW), Math.max(bedarf(e[3], STG.LEER), 60)]; }
+ function fallSpalten(e) {
+  var sp = e[2].map(function (f) { return Math.max(bedarf(f[1], 60), tw(f[0]) + 2 * STG.POL, 60); });
+  sp.push(Math.max(bedarf(e[3], 60), tw("default") + 2 * STG.POL, 60));
+  return sp;
+ }
+ function bedarfEl(e) {
+  if (istBlock(e)) return tb(e.t);
+  if (e[0] === "wenn") { var sp = spalten(e); return Math.max(sp[0] + sp[1], bedMin(e[1])); }
+  var fs = fallSpalten(e); return Math.max(sum(fs), tw(e[1]) + 60);
+ }
+ function hoehe(folge) { return folge.length ? sum(folge.map(hEl)) : STG.H; }
+ function fallKopf(e, w) {
+  var fs = fallSpalten(e), ges = sum(fs), lauf = (ges - fs[fs.length - 1]) * w / ges;
+  var D = Math.max(26, (5 + 1.05 * S) * lauf / Math.max(lauf - 8 - tw(e[1]), 1));
+  return D;
+ }
+ function hEl(e) {
+  if (istBlock(e)) return bh(e.t);
+  if (e[0] === "wenn") return STG.KOPF + Math.max(hoehe(e[2]), hoehe(e[3]));
+  return fallKopf(e, bedarfEl(e)) + S + STG.BAND + Math.max.apply(null, e[2].map(function (f) { return hoehe(f[1]); }).concat([hoehe(e[3])]));
+ }
+ function block(x, y, w, h, e) {
+  var an = aktiv.indexOf(e.id) >= 0;
+  teile.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"' + (an ? ' style="fill:#F6E7DC"' : '') + '/>');
+  zeilen(e.t).forEach(function (z, j) { teile.push(text(x + STG.POL, y + STG.H / 2 + S * 0.35 + j * ZH, fest(z), S, MONO, "start", an)); });
+ }
+ function folge(f, x, y, w, hz) {
+  if (!f.length) { teile.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hz.toFixed(1) + '"/>'); return; }
+  var vorher = 0;
+  f.forEach(function (e, i) {
+   var h = i === f.length - 1 ? hz - vorher : hEl(e);
+   if (istBlock(e)) block(x, y, w, h, e); else if (e[0] === "wenn") wenn(e, x, y, w, h); else fall(e, x, y, w, h);
+   y += h; vorher += h;
+  });
+ }
+ function wenn(e, x, y, w, h) {
+  var sp = spalten(e), split = w * sp[0] / (sp[0] + sp[1]);
+  teile.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>');
+  folge(e[2], x, y + STG.KOPF, split, h - STG.KOPF);
+  folge(e[3], x + split, y + STG.KOPF, w - split, h - STG.KOPF);
+  teile.push('<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (x + split).toFixed(1) + '" y2="' + (y + STG.KOPF).toFixed(1) + '"/>');
+  teile.push('<line x1="' + (x + split).toFixed(1) + '" y1="' + (y + STG.KOPF).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + y.toFixed(1) + '"/>');
+  teile.push('<line x1="' + x.toFixed(1) + '" y1="' + (y + STG.KOPF).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + (y + STG.KOPF).toFixed(1) + '"/>');
+  var d = kt(), links = x + split * d / STG.KOPF, rechts = x + w - (w - split) * d / STG.KOPF;
+  teile.push(text((links + rechts) / 2, y + 3 + S * 0.9, e[1], S, MONO, "middle"));
+  teile.push(text(x + 6, y + STG.KOPF - 6, "wahr", S * 0.9, SANS, "start"));
+  teile.push(text(x + w - 6, y + STG.KOPF - 6, "falsch", S * 0.9, SANS, "end"));
+ }
+ function fall(e, x, y, w, h) {
+  var fs = fallSpalten(e), ges = sum(fs); fs = fs.map(function (b) { return b * w / ges; });
+  var gr = [x]; fs.forEach(function (b) { gr.push(gr[gr.length - 1] + b); });
+  var xs = gr[gr.length - 2], lauf = xs - x, D = fallKopf(e, w), band = S + STG.BAND, kopf = D + band, koerper = h - kopf;
+  teile.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>');
+  teile.push('<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + xs.toFixed(1) + '" y2="' + (y + D).toFixed(1) + '"/>');
+  teile.push('<line x1="' + xs.toFixed(1) + '" y1="' + (y + D).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + y.toFixed(1) + '"/>');
+  teile.push('<line x1="' + x.toFixed(1) + '" y1="' + (y + kopf).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + (y + kopf).toFixed(1) + '"/>');
+  gr.slice(1, -1).forEach(function (g) { teile.push('<line x1="' + g.toFixed(1) + '" y1="' + (y + D * (g - x) / lauf).toFixed(1) + '" x2="' + g.toFixed(1) + '" y2="' + (y + h).toFixed(1) + '"/>'); });
+  teile.push(text(xs - 8, y + 3 + S * 0.8, e[1], S, MONO, "end"));
+  var werte = e[2].map(function (f) { return f[0]; }).concat(["default"]), inhalte = e[2].map(function (f) { return f[1]; }).concat([e[3]]);
+  werte.forEach(function (wt, k) {
+   teile.push(text(gr[k] + fs[k] / 2, y + kopf - (band - S) / 2 - S * 0.22, wt, S, MONO, "middle"));
+   folge(inhalte[k], gr[k], y + kopf, fs[k], koerper);
+  });
+ }
+ var W = Math.max(200, bedarf(el, 200)), H = hoehe(el);
+ folge(el, STG.RAND, STG.RAND, W, H);
+ var w = W + 2 * STG.RAND, h = H + 2 * STG.RAND;
+ return '<svg class="stg" role="img" aria-label="Struktogramm ' + esc(titel) + '" viewBox="0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0) + '" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" data-breite="' + w.toFixed(0) + '" fill="#fff" stroke="currentColor" stroke-width="1.3">' + teile.join("") + '</svg>';
+}
+
+/* ---------- Übungsart „Bedingung auswerten“: Wert einer Bedingung, true oder false (Block 12, 14, 15) ---------- */
+var V = { bedingung: {}, zweig: {}, stg: {}, fall: {}, grenze: {}, verstaendnis: {} };
+/* Zahlen- und Textkontexte: Name, Grenze, kleinster und größter plausibler Wert */
+var KI = [["alter", 18, 8, 40], ["punkte", 60, 20, 100], ["stueckzahl", 10, 1, 30], ["minuten", 30, 5, 90], ["wind", 50, 5, 110],
+          ["fuellstand", 25, 0, 100], ["lautstaerke", 85, 30, 120], ["etage", 4, 0, 9], ["drehzahl", 3000, 800, 6000], ["sitzplaetze", 50, 20, 80]];
+var KD = [["temperatur", 25.0, -5, 38], ["gewicht", 23.0, 5, 35], ["spannung", 12.4, 10.5, 15], ["druck", 2.5, 1.0, 3.5], ["laenge", 1.8, 0.5, 3.0]];
+var KS = [["farbe", ["rot", "gelb", "grün", "blau"]], ["antwort", ["ja", "nein"]], ["tag", ["Montag", "Samstag", "Sonntag"]],
+          ["modus", ["Eco", "Sport", "Normal"]], ["luefter", ["aus", "langsam", "schnell"]]];
+function nahe(g, lo, hi, typ) {
+ var s = schritt(typ), r = ZUF();
+ if (r < 0.22) return rund1(g - s);
+ if (r < 0.44) return g;
+ if (r < 0.62) return rund1(g + s);
+ return typ === "double" ? zd(lo, hi) : z(lo, hi);
+}
+function gross(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function OPS() { return eins(["<", ">", "<=", ">="]); }
+/* eine Aufgabe aus Deklarationen und einer Bedingung */
+function BED(paare, b, frage) {
+ var env = {}; paare.forEach(function (p) { env[p[0].n] = p[1]; });
+ var r = b.f(env), code = paare.map(function (p) { return dekl(p[0], p[1]); }).join("\n");
+ return { art: "wahl", wahlArt: "code", frage: frage || ("Welchen Wert ergibt die Bedingung " + cd(b.cs) + "?"), code: code,
+  wahl: ["true", "false"], loesung: r ? "true" : "false", label: "Richtig ist",
+  weg: liste(b.erkl(env)) + "<div>Die Bedingung ergibt " + bw(r) + ".</div>",
+  pruef: { lauf: code + "\nConsole.WriteLine(" + b.cs + ");", aus: r ? "True" : "False" } };
+}
+function kI() { var k = eins(KI); return { v: IV(k[0]), g: k[1], lo: k[2], hi: k[3] }; }
+function kD() { var k = eins(KD); return { v: DV(k[0]), g: k[1], lo: k[2], hi: k[3] }; }
+
+V.bedingung[1] = [
+ function () { var k = kI(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")]], VG(k.v, "<", k.g)); },
+ function () { var k = kI(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")]], VG(k.v, ">", k.g)); },
+ function () { var k = kI(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")]], VG(k.v, "<=", k.g)); },
+ function () { var k = kI(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")]], VG(k.v, ">=", k.g)); },
+ function () { var k = kI(); return BED([[k.v, eins([k.g, k.g, k.g + 1, k.g - 1])]], VG(k.v, "==", k.g)); },
+ function () { var k = kI(); return BED([[k.v, eins([k.g, k.g, k.g + 1, k.g - 1])]], VG(k.v, "!=", k.g)); },
+ function () { var k = kD(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "double")]], VG(k.v, ">", k.g)); },
+ function () { var k = kD(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "double")]], VG(k.v, "<=", k.g)); },
+ function () { var k = eins(KS), w = eins(k[1]); return BED([[SV(k[0]), eins([w, eins(k[1])])]], VG(SV(k[0]), "==", w)); },
+ function () { var k = eins(KS), w = eins(k[1]); return BED([[SV(k[0]), eins([gross(w), w.toUpperCase(), w])]], VG(SV(k[0]), "==", gross(w) === w ? w.toLowerCase() : w)); },
+ function () { var k = eins(KS), w = eins(k[1]); return BED([[SV(k[0]), eins([w, eins(k[1]), gross(w)])]], VG(SV(k[0]), "!=", w)); },
+ function () { var x = z(10, 99); return BED([[IV("zahl"), x]], VM(IV("zahl"), 2, "==", 0)); },
+ function () { var n = eins([3, 4, 5, 6, 7, 9]), x = eins([n * z(3, 15), z(10, 120)]); return BED([[IV("zahl"), x]], VM(IV("zahl"), n, "==", 0)); },
+ function () { var n = eins([3, 4, 5, 7]), r = z(1, n - 1), x = eins([n * z(3, 15) + r, z(10, 99)]); return BED([[IV("zahl"), x]], VM(IV("zahl"), n, "==", r)); },
+ function () { var a = z(3, 40), b = z(3, 40), g = eins([a + b, a + b - 1, a + b + 1, z(20, 70)]), op = OPS();
+   return BED([[IV("a"), a], [IV("b"), b]], VR("a + b", function (e) { return e.a + e.b; }, function (e) { return e.a + " + " + e.b + " = " + (e.a + e.b); }, op, g, "int")); },
+ function () { var p = z(3, 15), m = z(2, 9), g = eins([p * m, p * m + 1, p * m - 1, 10 * z(2, 9)]), op = OPS();
+   return BED([[IV("preis"), p], [IV("menge"), m]], VR("preis * menge", function (e) { return e.preis * e.menge; }, function (e) { return e.preis + " · " + e.menge + " = " + (e.preis * e.menge); }, op, g, "int")); },
+ function () { var m = z(61, 250), g = eins([1, 2, 3]), op = eins([">=", ">", "=="]); return BED([[IV("minuten"), m]], VD(IV("minuten"), 60, op, g)); },
+ function () { var s = z(20, 60), i = eins([s, s - 1, s + 1, z(10, 70)]), op = OPS(); return BED([[IV("ist"), i], [IV("soll"), s]], VV(IV("ist"), op, IV("soll"))); },
+ function () { var k = kD(), w = nahe(k.g, k.lo, k.hi, "double"), op = OPS(), b = VG(k.v, op, k.g), env = {}; env[k.v.n] = w;
+   var r = b.f(env), code = dekl(k.v, w) + "\nbool ergebnis = " + b.cs + ";";
+   return { art: "wahl", wahlArt: "code", frage: "Welchen Wert hat " + cd("ergebnis") + " nach diesen zwei Zeilen?", code: code, wahl: ["true", "false"],
+     loesung: r ? "true" : "false", label: "Richtig ist", weg: liste(b.erkl(env).concat(["Die Zuweisung speichert diesen Wahrheitswert in der Variablen " + cd("ergebnis") + " vom Datentyp " + cd("bool") + "."])) + "<div>" + cd("ergebnis") + " hat den Wert " + bw(r) + ".</div>",
+     pruef: { lauf: code + "\nConsole.WriteLine(ergebnis);", aus: r ? "True" : "False" } }; },
+ function () { var t = eins([zd(-6, 6), 0.0, -0.1, 0.1]); return BED([[DV("temperatur"), t]], VG(DV("temperatur"), eins(["<", "<="]), 0.0)); }
+];
+
+V.bedingung[2] = [
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a - 1, a, a + 1, b - 1, b, b + 1, z(a - 15, b + 15)]);
+   return BED([[k.v, x]], UND(VG(k.v, ">=", a), VG(k.v, "<=", b))); },
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a - 1, a, a + 1, b - 1, b, b + 1, z(a - 15, b + 15)]);
+   return BED([[k.v, x]], ODER(VG(k.v, "<", a), VG(k.v, ">", b))); },
+ function () { var k = kI(); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")]], NICHT(VG(k.v, "<", k.g))); },
+ function () { var w = eins(["ja", "nein", "Ja", "JA"]); return BED([[SV("antwort"), w]], NICHT(VG(SV("antwort"), "==", "ja"))); },
+ function () { var k = kI(), s = eins(["ja", "nein"]); return BED([[k.v, nahe(k.g, k.lo, k.hi, "int")], [SV("freigabe"), s]], UND(VG(k.v, ">", k.g), VG(SV("freigabe"), "==", "ja"))); },
+ function () { var x = z(10, 99), g = eins([50, 60, 70]); return BED([[IV("zahl"), x]], ODER(VM(IV("zahl"), 2, "==", 0), VG(IV("zahl"), ">", g))); },
+ function () { var a = eins([true, false]), b = eins([true, false]); return BED([[BV("tuer"), a], [BV("fenster"), b]], UND(BW(BV("tuer")), NICHT(BW(BV("fenster"))))); },
+ function () { var a = eins([true, false]), b = eins([true, false]); return BED([[BV("tuer"), a], [BV("fenster"), b]], ODER(BW(BV("tuer")), BW(BV("fenster")))); },
+ function () { var h = eins([z(0, 23), 5, 6, 21, 22]); return BED([[IV("stunde"), h]], ODER(VG(IV("stunde"), "<", 6), VG(IV("stunde"), ">=", 22))); },
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a - 1, a, b, b + 1, z(a, b)]); return BED([[k.v, x]], NICHT(UND(VG(k.v, ">=", a), VG(k.v, "<=", b)))); },
+ function () { var w = eins(["Ja", "ja", "JA", "nein"]); return BED([[SV("antwort"), w]], ODER(VG(SV("antwort"), "==", "Ja"), VG(SV("antwort"), "==", "ja"))); },
+ function () { var a = z(5, 30), b = z(5, 30), c = z(5, 30); return BED([[IV("a"), a], [IV("b"), b], [IV("c"), c]], UND(VV(IV("a"), ">", IV("b")), VV(IV("b"), ">", IV("c")))); },
+ function () { var x = eins([4 * z(1, 25), z(-20, 100)]); return BED([[IV("zahl"), x]], UND(VG(IV("zahl"), ">", 0), VM(IV("zahl"), 4, "==", 0))); },
+ function () { var x = eins([15, 16, 17, z(12, 30)]), s = eins(["ja", "nein"]); return BED([[IV("alter"), x], [SV("begleitung"), s]], UND(VG(IV("alter"), ">=", 16), VG(SV("begleitung"), "==", "ja"))); },
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a - 1, a, a + 1, b - 1, b, b + 1, z(a, b)]); return BED([[k.v, x]], ODER(VG(k.v, "<=", a), VG(k.v, ">=", b))); },
+ function () { var a = z(5, 40), b = eins([a, a - 1, a + 1, z(5, 40)]); return BED([[IV("a"), a], [IV("b"), b]], NICHT(VV(IV("a"), ">", IV("b")))); },
+ function () { var t = eins([18.4, 18.5, 18.6, 24.4, 24.5, 24.6, zd(15, 28)]); return BED([[DV("temperatur"), t]], UND(VG(DV("temperatur"), ">=", 18.5), VG(DV("temperatur"), "<=", 24.5))); },
+ function () { var a = z(1, 6), b = z(1, 6), x = eins([a, b, z(1, 6)]); if (a === b) return null; return BED([[IV("wuerfel"), x]], UND(VG(IV("wuerfel"), "!=", a), VG(IV("wuerfel"), "!=", b))); }
+];
+
+V.bedingung[3] = [
+ function () { var k = kI(), a = k.g, x = nahe(a, k.lo, k.hi, "int"), s = eins(["ja", "nein"]), y = z(1, 9);
+   return BED([[k.v, x], [SV("freigabe"), s], [IV("stufe"), y]], ODER(UND(VG(k.v, ">=", a), VG(SV("freigabe"), "==", "ja")), VG(IV("stufe"), ">", 7))); },
+ function () { var k = kI(), a = k.g, x = nahe(a, k.lo, k.hi, "int"), s = eins(["Eco", "Sport", "Normal"]);
+   return BED([[k.v, x], [SV("modus"), s]], UND(VG(k.v, "<", a), ODER(VG(SV("modus"), "==", "Eco"), VG(SV("modus"), "==", "Normal")))); },
+ function () { var a = eins([true, false]), b = eins([true, false]); return BED([[BV("regen"), a], [BV("wind"), b]], NICHT(ODER(BW(BV("regen")), BW(BV("wind"))))); },
+ function () { var f = eins([true, false]), h = eins([7, 11, 12, 13, z(6, 18)]); return BED([[BV("ferien"), f], [IV("stunde"), h]], UND(NICHT(BW(BV("ferien"))), VG(IV("stunde"), "<", 12))); },
+ function () { var t = eins([18.4, 18.5, 18.6, 24.5, 24.6, zd(15, 28)]); return BED([[DV("temperatur"), t]], UND(NICHT(VG(DV("temperatur"), "<", 18.5)), VG(DV("temperatur"), "<=", 24.5))); },
+ function () { var x = eins([15 * z(1, 6), 3 * z(2, 30), z(10, 99)]); return BED([[IV("zahl"), x]], UND(VM(IV("zahl"), 3, "==", 0), VM(IV("zahl"), 5, "!=", 0))); },
+ function () { var a = z(20, 90), b = eins([4, 5, 6, 7, 8]), c = z(3, 12); return BED([[IV("a"), a], [IV("b"), b]],
+   ODER(VR("a / b", function (e) { return Math.floor(e.a / e.b); }, function (e) { return e.a + " / " + e.b + " = " + Math.floor(e.a / e.b) + " (Ganzzahldivision: " + zerl(e.a, e.b) + ")"; }, ">", c, "int"),
+        VR("a % b", function (e) { return e.a % e.b; }, function (e) { return e.a + " % " + e.b + " = " + (e.a % e.b); }, "==", 0, "int"))); },
+ function () { var w = eins(["rot", "gelb", "grün", "Rot"]); return BED([[SV("farbe"), w]], UND(NICHT(VG(SV("farbe"), "==", "rot")), VG(SV("farbe"), "!=", "gelb"))); },
+ function () { var t = eins([zd(-3, 12), 4.9, 5.0]), r = eins(["ja", "nein"]), env = { temperatur: t, regen: r };
+   var code = dekl(DV("temperatur"), t) + "\n" + dekl(SV("regen"), r) + "\nbool kalt = temperatur < 5.0;\nbool nass = regen == \"ja\";";
+   var kalt = t < 5, nass = r === "ja", erg = kalt || !nass;
+   var weg = [cd("kalt") + ": " + txt(t, "double") + " < 5,0 ergibt " + bw(kalt) + ".", cd("nass") + ": " + txt(r, "string") + " == \"ja\" ergibt " + bw(nass) + "."];
+   weg.push(kalt ? "Die linke Seite von " + cd("||") + " ergibt " + bw(true) + ", damit ergibt " + cd("kalt || !nass") + " " + bw(true) + "."
+                 : cd("!nass") + " ergibt " + bw(!nass) + "; " + cd("kalt || !nass") + " ergibt " + bw(erg) + ".");
+   return { art: "wahl", wahlArt: "code", frage: "Welchen Wert ergibt " + cd("kalt || !nass") + "?", code: code, wahl: ["true", "false"], loesung: erg ? "true" : "false",
+     label: "Richtig ist", weg: liste(weg) + "<div>Die Bedingung ergibt " + bw(erg) + ".</div>", pruef: { lauf: code + "\nConsole.WriteLine(kalt || !nass);", aus: erg ? "True" : "False" } }; },
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a, a + 1, b - 1, b, z(a - 10, b + 10)]), y = z(1, 3);
+   return BED([[k.v, x], [IV("modus"), y]], ODER(UND(VG(k.v, ">", a), VG(k.v, "<", b)), VG(IV("modus"), "==", 3))); },
+ function () { var x = z(5, 40), y = z(5, 40), a = z(10, 30), b = z(10, 30); return BED([[IV("x"), x], [IV("y"), y]], ODER(NICHT(VG(IV("x"), ">", a)), NICHT(VG(IV("y"), ">", b)))); },
+ function () { var s = eins(["A", "B", "C", "a"]), n = z(1, 6); return BED([[SV("zone"), s], [IV("fahrten"), n]], UND(ODER(VG(SV("zone"), "==", "A"), VG(SV("zone"), "==", "B")), VG(IV("fahrten"), ">", 3))); },
+ function () { var p = eins([2.5, 4.5, 7.5, 12.5]), m = z(2, 9), g = eins([p * m, p * m + 0.5, p * m - 0.5, 10.0 * z(2, 6)]);
+   return BED([[DV("preis"), p], [IV("menge"), m]], VR("preis * menge", function (e) { return e.preis * e.menge; }, function (e) { return txt(e.preis, "double") + " · " + e.menge + " = " + zahl(e.preis * e.menge); }, ">=", g, "double")); },
+ function () { var x = z(10, 80), y = z(10, 80); return BED([[IV("x"), x], [IV("y"), y]], UND(VR("x - y", function (e) { return e.x - e.y; }, function (e) { return e.x + " − " + e.y + " = " + zahl(e.x - e.y); }, ">", 0, "int"),
+   VR("x + y", function (e) { return e.x + e.y; }, function (e) { return e.x + " + " + e.y + " = " + (e.x + e.y); }, "<", 100, "int"))); },
+ function () { var a = z(3, 9), b = eins([a, a + 1, z(3, 9)]); return BED([[IV("a"), a], [IV("b"), b]], NICHT(VV(IV("a"), "!=", IV("b")))); },
+ function () { var h = z(0, 3), m = eins([0, 15, 29, 30, 31, 45]); return BED([[IV("stunden"), h], [IV("minuten"), m]],
+   VR("stunden * 60 + minuten", function (e) { return e.stunden * 60 + e.minuten; }, function (e) { return e.stunden + " · 60 + " + e.minuten + " = " + (e.stunden * 60 + e.minuten); }, ">", 90, "int")); },
+ function () { var k = kI(), a = k.g, b = a + z(5, 30), x = eins([a - 1, a, b, b + 1, z(a - 10, b + 10)]), s = eins(["aus", "an"]);
+   return BED([[k.v, x], [SV("alarm"), s]], UND(ODER(VG(k.v, "<", a), VG(k.v, ">", b)), NICHT(VG(SV("alarm"), "==", "aus")))); },
+ function () { var x = z(10, 99), g = eins([50, 60, 75]); return BED([[IV("zahl"), x]], ODER(NICHT(VM(IV("zahl"), 2, "==", 0)), VG(IV("zahl"), ">", g))); }
+];
+
+/* ---------- Übungsart „Zweig vorhersagen“: Was steht im Konsolenfenster? (Block 12, 14, 15, 16) ---------- */
+var IE = [
+ { v: IV("alter"), op: ">=", g: 18, ja: "volljährig", nein: "minderjährig", lo: 10, hi: 30 },
+ { v: IV("punkte"), op: ">=", g: 60, ja: "bestanden", nein: "nicht bestanden", lo: 20, hi: 100 },
+ { v: IV("stueckzahl"), op: ">=", g: 10, ja: "Mengenrabatt", nein: "kein Rabatt", lo: 1, hi: 25 },
+ { v: DV("gewicht"), op: ">", g: 23.0, ja: "Übergepäck", nein: "Gewicht in Ordnung", lo: 15, hi: 30 },
+ { v: DV("temperatur"), op: "<", g: 3.0, ja: "Glättegefahr", nein: "keine Glättegefahr", lo: -8, hi: 10 },
+ { v: IV("fuellstand"), op: "<", g: 20, ja: "nachfüllen", nein: "Füllstand gut", lo: 0, hi: 60 },
+ { v: IV("lautstaerke"), op: ">=", g: 85, ja: "Gehörschutz tragen", nein: "kein Gehörschutz nötig", lo: 50, hi: 110 },
+ { v: IV("wind"), op: ">", g: 60, ja: "Kran stoppen", nein: "Kran frei", lo: 20, hi: 100 }
+];
+var SIE = [
+ { v: SV("tag"), w: "Sonntag", ja: "geschlossen", nein: "geöffnet", werte: ["Sonntag", "Montag", "sonntag", "Samstag"] },
+ { v: SV("antwort"), w: "ja", ja: "Weiter", nein: "Abbruch", werte: ["ja", "Ja", "nein", "JA"] },
+ { v: SV("modus"), w: "Eco", ja: "sparsam fahren", nein: "normal fahren", werte: ["Eco", "eco", "Sport", "Normal"] },
+ { v: SV("status"), w: "ok", ja: "weiter", nein: "Fehler melden", werte: ["ok", "OK", "Fehler", "ok"] }
+];
+/* Ketten: Grenzen aufwärts, je Grenze der Text darunter, dazu der Text über der letzten Grenze */
+var KT = [
+ { v: IV("wind"), st: [[20, "schwach"], [50, "frisch"], [75, "stürmisch"]], sonst: "Sturm", lo: 0, hi: 110 },
+ { v: IV("fuellstand"), st: [[10, "leer"], [50, "niedrig"], [90, "gut"]], sonst: "voll", lo: 0, hi: 100 },
+ { v: IV("lautstaerke"), st: [[35, "leise"], [65, "normal"], [85, "laut"]], sonst: "Gehörschutz", lo: 20, hi: 120 },
+ { v: DV("spannung"), st: [[11.8, "entladen"], [12.4, "schwach"], [14.8, "geladen"]], sonst: "Überladung", lo: 10.5, hi: 15.5 },
+ { v: IV("temperatur"), st: [[40, "kalt"], [80, "warm"], [100, "heiß"]], sonst: "kocht", lo: 10, hi: 100 },
+ { v: DV("gewicht"), st: [[2.0, "Päckchen"], [5.0, "Paket klein"], [10.0, "Paket groß"]], sonst: "Spedition", lo: 0.5, hi: 15 }
+];
+function mit(env, extra) { var e = {}, k; for (k in env) e[k] = env[k]; for (k in extra || {}) e[k] = extra[k]; return e; }
+function um(v, gs, lo, hi) {
+ var s = schritt(v.typ), l = [];
+ gs.forEach(function (g) { [rund1(g - s), g, rund1(g + s)].forEach(function (x) { var p = {}; p[v.n] = x; l.push(p); }); });
+ [lo, hi].forEach(function (x) { var p = {}; p[v.n] = x; l.push(p); });
+ return l;
+}
+function grenzwertNahe(v, gs, lo, hi) { var g = eins(gs); return nahe(g, lo, hi, v.typ); }
+/* Kette aus einem Kontext: aufwärts mit < (oder <=), abwärts mit >= (oder >) */
+function ketteAus(k, richtung, inkl) {
+ var zw = [], i;
+ if (richtung === "auf") {
+  for (i = 0; i < k.st.length; i++) zw.push([VG(k.v, inkl ? "<=" : "<", k.st[i][0]), [AUS(k.st[i][1])]]);
+  return KETTE(zw, [AUS(k.sonst)]);
+ }
+ for (i = k.st.length - 1; i >= 0; i--) zw.push([VG(k.v, inkl ? ">" : ">=", k.st[i][0]), [AUS(i === k.st.length - 1 ? k.sonst : k.st[i + 1][1])]]);
+ return KETTE(zw, [AUS(k.st[0][1])]);
+}
+function grenzen(k) { return k.st.map(function (x) { return x[0]; }); }
+/* Aufgabe aus Startwerten (Deklarationen) und Programm; proben liefern weitere mögliche Ausgaben als Auswahl */
+function ZW(dekls, knoten, proben, frage, extra, kopfText) {
+ var env = {}; dekls.forEach(function (p) { if (p.length > 1) env[p[0].n] = p[1]; });
+ var st = laufe(knoten, env), kopf = kopfText || dekls.map(function (p) { return p.length > 1 ? dekl(p[0], p[1]) : p[0].typ + " " + p[0].n + ";"; }).join("\n");
+ var c = kopf + "\n" + code(knoten), loes = ausText(st.aus);
+ var opts = [];
+ (proben || []).forEach(function (pe) { opts.push(ausText(laufe(knoten, mit(env, pe)).aus)); });
+ (extra || []).forEach(function (x) { opts.push(x); });
+ opts = eindeutig(opts).filter(function (x) { return x !== loes; });
+ if (opts.length < 2) {   // zu wenig verschiedene Ausgaben: beide Zeilen zusammen als naheliegende Verwechslung
+  var zeilen = eindeutig(opts.concat([loes]).join("\n").split("\n").filter(function (x) { return x && x !== LEER; }));
+  if (zeilen.length > 1 && zeilen.join("\n") !== loes) opts.push(zeilen.join("\n"));
+  if (opts.indexOf(LEER) < 0 && loes !== LEER) opts.push(LEER);
+ }
+ opts = eindeutig(opts).filter(function (x) { return x !== loes; });
+ var wahl = mischen([loes].concat(mischen(opts).slice(0, 3)));
+ return { art: "wahl", wahlArt: "konsole", frage: frage || "Was steht im Konsolenfenster?", code: c, wahl: wahl, loesung: loes, label: "Im Konsolenfenster steht",
+  weg: liste(st.weg) + "<div>Im Konsolenfenster steht:</div><div class=\"konsole\">" + esc(loes) + "</div>",
+  pruef: { lauf: c, aus: loes === LEER ? "" : loes } };
+}
+function ie() { return eins(IE); }
+function ieWert(k) { return nahe(k.g, k.lo, k.hi, k.v.typ); }
+function ieKnoten(k) { return [WENN(VG(k.v, k.op, k.g), [AUS(k.ja)], [AUS(k.nein)])]; }
+
+V.zweig[1] = [
+ function () { var k = ie(); return ZW([[k.v, ieWert(k)]], [WENN(VG(k.v, k.op, k.g), [AUS(k.ja)]), AUS("Prüfung beendet")], um(k.v, [k.g], k.lo, k.hi)); },
+ function () { var k = ie(); return ZW([[k.v, ieWert(k)]], ieKnoten(k), um(k.v, [k.g], k.lo, k.hi), null, [k.ja + "\n" + k.nein]); },
+ function () { var k = ie(); return ZW([[k.v, k.g]], ieKnoten(k), um(k.v, [k.g], k.lo, k.hi), null, [k.ja + "\n" + k.nein]); },
+ function () { var k = eins(SIE), w = eins(k.werte); return ZW([[k.v, w]], [WENN(VG(k.v, "==", k.w), [AUS(k.ja)], [AUS(k.nein)])], [], null, [k.ja, k.nein, k.ja + "\n" + k.nein]); },
+ function () { var n = eins([3, 4, 5, 6]), x = eins([n * z(2, 20), z(10, 99)]);
+   return ZW([[IV("zahl"), x]], [WENN(VM(IV("zahl"), n, "==", 0), [AUS("durch " + n + " teilbar")], [AUS("nicht durch " + n + " teilbar")])], [], null, ["durch " + n + " teilbar", "nicht durch " + n + " teilbar"]); },
+ function () { var p = z(3, 15), m = z(2, 9), g = eins([50, 40, 60]);
+   return ZW([[IV("preis"), p], [IV("menge"), m]], [WENN(VR("preis * menge", function (e) { return e.preis * e.menge; }, function (e) { return e.preis + " · " + e.menge + " = " + (e.preis * e.menge); }, ">", g, "int"),
+     [AUS("versandkostenfrei")], [AUS("Versand 4,90 Euro")])], [], null, ["versandkostenfrei", "Versand 4,90 Euro"]); },
+ function () { var t = nahe(18.0, 12, 24, "double");
+   return ZW([[DV("temperatur"), t]], [WENN(VG(DV("temperatur"), "<", 18.0), [AUS("zu kalt"), AUS("Heizung ein")], [AUS("Temperatur gut")])], um(DV("temperatur"), [18.0], 12, 24), null, ["zu kalt", "Heizung ein\nTemperatur gut"]); },
+ function () { var a = eins([13, 14, 15, z(6, 30)]);
+   return ZW([[IV("alter"), a], [IV("preis"), 12]], [WENN(VG(IV("alter"), "<", 14), [SETZE(IV("preis"), "6", function () { return 6; })]),
+     AUSV("\"Eintritt: \" + preis + \" Euro\"", function (e) { return "Eintritt: " + e.preis + " Euro"; })], [], null, ["Eintritt: 6 Euro", "Eintritt: 12 Euro", "Eintritt: preis Euro"]); },
+ function () { var k = ie(); return ZW([[k.v, ieWert(k)], [SV("hinweis")]], [WENN(VG(k.v, k.op, k.g), [SETZE(SV("hinweis"), "\"" + k.ja + "\"", function () { return k.ja; })],
+     [SETZE(SV("hinweis"), "\"" + k.nein + "\"", function () { return k.nein; })]), AUSV("\"Hinweis: \" + hinweis", function (e) { return "Hinweis: " + e.hinweis; })],
+     um(k.v, [k.g], k.lo, k.hi), null, ["Hinweis: hinweis"]); },
+ function () { var w = nahe(60, 30, 90, "int");
+   return ZW([[IV("wind"), w]], [SCHREIB("Kran: "), WENN(VG(IV("wind"), ">", 60), [AUS("stopp")], [AUS("frei")])], um(IV("wind"), [60], 30, 90), null, ["Kran:\nstopp", "Kran:\nfrei", "stopp"]); },
+ function () { var f = eins([0, 0, z(1, 9), 3]);
+   return ZW([[IV("fehlercode"), f]], [WENN(VG(IV("fehlercode"), "!=", 0), [AUS("Störung")], [AUS("alles in Ordnung")])], [{ fehlercode: 0 }, { fehlercode: 5 }], null, ["Störung\nalles in Ordnung"]); },
+ function () { var k = ie(), x = ieWert(k), ein = einTxt(x, k.v.typ), auf = { alter: "Alter: ", punkte: "Punkte: ", stueckzahl: "Stückzahl: ", gewicht: "Gewicht in kg: ", temperatur: "Temperatur in °C: ", fuellstand: "Füllstand in %: ", lautstaerke: "Lautstärke in dB: ", wind: "Wind in km/h: " }[k.v.n];
+   var kopf = "Console.Write(\"" + auf + "\");\n" + k.v.typ + " " + k.v.n + " = " + (k.v.typ === "int" ? "Convert.ToInt32" : "Convert.ToDouble") + "(Console.ReadLine());";
+   var env = {}; env[k.v.n] = x;
+   var st = laufe(ieKnoten(k), env), loes = auf + ein + "\n" + ausText(st.aus);
+   var c = kopf + "\n" + code(ieKnoten(k)), ander = auf + ein + "\n" + (st.aus.indexOf(k.ja) === 0 ? k.nein : k.ja);
+   return { art: "wahl", wahlArt: "konsole", frage: "Der Benutzer tippt " + cd(ein) + " ein und drückt die Eingabetaste. Was steht danach im Konsolenfenster?", code: c,
+     wahl: mischen([loes, ander, auf + ein + "\n" + k.ja + "\n" + k.nein, auf + ein]), loesung: loes, label: "Im Konsolenfenster steht",
+     weg: liste(["Die Aufforderung steht im Konsolenfenster, dahinter die Eingabe " + ein + "; die Eingabetaste beginnt eine neue Zeile."].concat(st.weg)) + "<div>Im Konsolenfenster steht:</div><div class=\"konsole\">" + esc(loes) + "</div>",
+     pruef: { lauf: c, eingabe: [ein], echo: true, aus: loes } }; },
+ function () { var k = eins(SIE), w = eins(k.werte);
+   return ZW([[k.v, w]], [AUS("Prüfung"), WENN(VG(k.v, "!=", k.w), [AUS(k.nein)]), AUS("Ende")], [], null, ["Prüfung\n" + k.nein + "\nEnde", "Prüfung\nEnde", "Prüfung\n" + k.ja + "\nEnde"]); },
+ function () { var g = eins([1.5, 2.0, 2.5]), x = eins([rund1(g - 0.1), g, rund1(g + 0.1)]);
+   return ZW([[DV("laenge"), x]], [WENN(VG(DV("laenge"), "<=", g), [AUS("passt ins Regal")], [AUS("zu lang")])], um(DV("laenge"), [g], 0.5, 3.0), null, ["passt ins Regal\nzu lang"]); }
+];
+
+V.zweig[2] = [
+ function () { var k = eins(KT), kn = [ketteAus(k, "auf", false)]; return ZW([[k.v, grenzwertNahe(k.v, grenzen(k), k.lo, k.hi)]], kn, um(k.v, grenzen(k), k.lo, k.hi)); },
+ function () { var k = eins(KT), kn = [ketteAus(k, "ab", false)]; return ZW([[k.v, grenzwertNahe(k.v, grenzen(k), k.lo, k.hi)]], kn, um(k.v, grenzen(k), k.lo, k.hi)); },
+ function () { var k = eins(KT), kn = [ketteAus(k, "auf", true)]; return ZW([[k.v, eins(grenzen(k))]], kn, um(k.v, grenzen(k), k.lo, k.hi)); },
+ function () { var a = eins([17, 18, 19, z(12, 40)]), s = eins(["ja", "nein"]);
+   return ZW([[IV("alter"), a], [SV("ausweis"), s]], [WENN(VG(IV("alter"), ">=", 18), [WENN(VG(SV("ausweis"), "==", "ja"), [AUS("Einlass")], [AUS("Ausweis zeigen")])], [AUS("kein Einlass")])],
+     [{ alter: 20, ausweis: "ja" }, { alter: 20, ausweis: "nein" }, { alter: 15 }]); },
+ function () { var w = eins([40, 41, 60, 61, z(20, 90)]);
+   return ZW([[IV("wind"), w]], [WENN(VG(IV("wind"), ">", 60), [AUS("Kran stoppen")], [WENN(VG(IV("wind"), ">", 40), [AUS("Warnung")], [AUS("Kran frei")])])],
+     um(IV("wind"), [40, 60], 20, 90)); },
+ function () { var t = eins([18.4, 18.5, 24.5, 24.6, zd(14, 28)]);
+   return ZW([[DV("temperatur"), t]], [WENN(UND(VG(DV("temperatur"), ">=", 18.5), VG(DV("temperatur"), "<=", 24.5)), [AUS("angenehm")], [AUS("Klimaanlage prüfen")])], [], null, ["angenehm", "Klimaanlage prüfen", "angenehm\nKlimaanlage prüfen"]); },
+ function () { var h = eins([5, 6, 21, 22, z(0, 23)]);
+   return ZW([[IV("stunde"), h]], [WENN(ODER(VG(IV("stunde"), "<", 6), VG(IV("stunde"), ">=", 22)), [AUS("Nachtruhe")], [AUS("Betrieb")])], [], null, ["Nachtruhe", "Betrieb", "Nachtruhe\nBetrieb"]); },
+ function () { var w = eins(["ja", "Ja", "nein"]);
+   return ZW([[SV("antwort"), w]], [WENN(NICHT(VG(SV("antwort"), "==", "ja")), [AUS("Abbruch")], [AUS("Weiter")])], [], null, ["Abbruch", "Weiter", "Weiter\nAbbruch"]); },
+ function () { var w = eins(["Eco", "Sport", "Normal", "eco"]);
+   return ZW([[SV("modus"), w]], [KETTE([[VG(SV("modus"), "==", "Eco"), [AUS("sparsam")]], [VG(SV("modus"), "==", "Sport"), [AUS("sportlich")]]], [AUS("ausgewogen")])], [], null, ["sparsam", "sportlich", "ausgewogen"]); },
+ function () { var f = eins([10, 15, 19, 20, 35]), ja = f < 20;
+   var c = "int fuellstand = " + f + ";\nif (fuellstand < 20)\n    Console.WriteLine(\"nachfüllen\");\n    Console.WriteLine(\"Pumpe aus\");\nConsole.WriteLine(\"Ende\");";
+   var loes = (ja ? "nachfüllen\n" : "") + "Pumpe aus\nEnde";
+   return { art: "wahl", wahlArt: "konsole", frage: "Was steht im Konsolenfenster? Achten Sie auf die Klammern.", code: c,
+     wahl: mischen(eindeutig([loes, ja ? "nachfüllen\nEnde" : "Ende", "nachfüllen\nPumpe aus\nEnde", "Pumpe aus\nEnde"]).slice(0, 4)), loesung: loes, label: "Im Konsolenfenster steht",
+     weg: liste([cd("fuellstand < 20") + ": " + f + " < 20 ergibt " + bw(ja) + ".", "Ohne geschweifte Klammern gehört zu " + cd("if") + " genau eine Anweisung, hier nur " + cd("Console.WriteLine(\"nachfüllen\");") + ". Die Einrückung entscheidet nicht.",
+       ja ? "Darum läuft " + cd("nachfüllen") + ", und danach laufen die übrigen Zeilen wie immer." : "C# überspringt nur diese eine Zeile; " + cd("Pumpe aus") + " und " + cd("Ende") + " laufen immer."]) + "<div>Im Konsolenfenster steht:</div><div class=\"konsole\">" + esc(loes) + "</div>",
+     pruef: { lauf: c, aus: loes } }; },
+ function () { var w = eins([30, 45, 61, 75]);
+   var c = "int wind = " + w + ";\nif (wind > 60);\n{\n    Console.WriteLine(\"Kran stoppen\");\n}\nConsole.WriteLine(\"Messung beendet\");";
+   var loes = "Kran stoppen\nMessung beendet";
+   return { art: "wahl", wahlArt: "konsole", frage: "Was steht im Konsolenfenster? Achten Sie auf jedes Zeichen.", code: c,
+     wahl: mischen(["Kran stoppen\nMessung beendet", "Messung beendet", "Kran stoppen", LEER]), loesung: loes, label: "Im Konsolenfenster steht",
+     weg: liste([cd("wind > 60") + ": " + w + " > 60 ergibt " + bw(w > 60) + ".", "Hinter " + cd("if (wind > 60)") + " steht ein Semikolon: Es ist eine leere Anweisung und der ganze Zweig von " + cd("if") + ". Der Compiler warnt nur (CS0642), das Programm startet.",
+       "Der Anweisungsblock darunter gehört nicht mehr zu " + cd("if") + " und läuft immer, bei jedem Wert."]) + "<div>Im Konsolenfenster steht:</div><div class=\"konsole\">" + esc(loes) + "</div>",
+     pruef: { lauf: c, aus: loes, warnung: "CS0642" } }; },
+ function () { var k = eins(KT), kn = [ketteAus(k, eins(["auf", "ab"]), false)], x = grenzwertNahe(k.v, grenzen(k), k.lo, k.hi), env = {}; env[k.v.n] = x;
+   var st = laufe(kn, env), n = st.bed, kopf = dekl(k.v, x);
+   var zk = [ZAEHL(kn[0])];
+   return { art: "wahl", wahlArt: "code", frage: "Wie viele Bedingungen prüft C# in dieser Kette, bis etwas ausgegeben wird?", code: kopf + "\n" + code(kn),
+     wahl: ["1", "2", "3"], loesung: String(n), label: "Richtig ist",
+     weg: liste(st.weg.concat(["C# hat " + n + " Bedingung" + (n > 1 ? "en" : "") + " geprüft" + (n === 3 && !kn[0].zw[2][0].f(env) ? "; ergibt keine " + bw(true) + ", läuft " + cd("else") + " ohne weitere Bedingung." : ".")])),
+     pruef: { lauf: "int anzahl = 0;\nbool Z(bool b) { anzahl++; return b; }\n" + kopf + "\n" + code(zk) + "\nConsole.WriteLine(anzahl);", aus: st.aus + n } }; },
+ function () { var s = eins([19, 20, 21, 49, 50, 51, z(1, 80)]);
+   return ZW([[IV("stueckzahl"), s], [IV("rabatt")]], [KETTE([[VG(IV("stueckzahl"), ">=", 50), [SETZE(IV("rabatt"), "10", function () { return 10; })]],
+     [VG(IV("stueckzahl"), ">=", 20), [SETZE(IV("rabatt"), "5", function () { return 5; })]]], [SETZE(IV("rabatt"), "0", function () { return 0; })]),
+     AUSV("\"Rabatt: \" + rabatt + \" %\"", function (e) { return "Rabatt: " + e.rabatt + " %"; })], [{ stueckzahl: 60 }, { stueckzahl: 30 }, { stueckzahl: 5 }], null, ["Rabatt: rabatt %"]); },
+ function () { var a = eins([5, 6, 17, 18, z(2, 70)]), s = eins(["ja", "nein"]);
+   return ZW([[IV("alter"), a], [SV("schueler"), s]], [KETTE([[VG(IV("alter"), "<", 6), [AUS("Eintritt frei")]], [ODER(VG(IV("alter"), "<", 18), VG(SV("schueler"), "==", "ja")), [AUS("ermäßigt")]]], [AUS("voller Preis")])],
+     [{ alter: 4 }, { alter: 12 }, { alter: 30, schueler: "nein" }]); }
+];
+/* Bedingungen einer Kette zählen: jede Bedingung in Z(…) (Hilfsfunktion im Prüfprogramm, nicht im Trainer sichtbar) */
+function ZAEHL(n) {
+ function zb(b) { return { art: b.art, cs: "Z(" + b.cs + ")", f: b.f, erkl: b.erkl }; }
+ return { k: "kette", zw: n.zw.map(function (w) { return [zb(w[0]), w[1]]; }), sonst: n.sonst, id: n.id };
+}
+
+V.zweig[3] = [
+ function () { var p = eins([45, 50, 55, 89, 90, 95, z(20, 100)]);
+   return ZW([[IV("punkte"), p]], [WENN(VG(IV("punkte"), ">=", 50), [AUS("bestanden")]), WENN(VG(IV("punkte"), ">=", 90), [AUS("mit Auszeichnung")])],
+     [{ punkte: 30 }, { punkte: 70 }, { punkte: 95 }], "Zwei einzelne Verzweigungen, keine Kette. Was steht im Konsolenfenster?", ["mit Auszeichnung"]); },
+ function () { var k = eins(KT), zw = k.st.map(function (x, i) { return [VG(k.v, ">", x[0]), [AUS(i === k.st.length - 1 ? k.sonst : k.st[i + 1][1])]]; });
+   var x = eins([rund1(k.st[2][0] + schritt(k.v.typ) * z(1, 5)), rund1(k.st[1][0] + schritt(k.v.typ)), k.st[0][0], grenzwertNahe(k.v, grenzen(k), k.lo, k.hi)]);
+   return ZW([[k.v, x]], [KETTE(zw, [AUS(k.st[0][1])])], um(k.v, grenzen(k), k.lo, k.hi), "Die Kette prüft aufwärts mit " + cd(">") + ". Was steht im Konsolenfenster?", [k.sonst]); },
+ function () { var r = eins(["ja", "nein"]), t = eins([4.9, 5.0, 25.0, 25.1, zd(-5, 32)]);
+   return ZW([[SV("regen"), r], [DV("temperatur"), t]], [WENN(VG(SV("regen"), "==", "ja"), [WENN(VG(DV("temperatur"), "<", 5.0), [AUS("Glätte möglich")], [AUS("Schirm mitnehmen")])],
+     [WENN(VG(DV("temperatur"), ">", 25.0), [AUS("Sonnenschutz")], [AUS("kein Hinweis")])])],
+     [{ regen: "ja", temperatur: 2.0 }, { regen: "ja", temperatur: 12.0 }, { regen: "nein", temperatur: 30.0 }, { regen: "nein", temperatur: 12.0 }]); },
+ function () { var p = eins([49, 50, 100, 101, 120, z(30, 130)]);
+   return ZW([[IV("punkte"), p]], [WENN(VG(IV("punkte"), ">", 100), [SETZE(IV("punkte"), "100", function () { return 100; })]),
+     WENN(VG(IV("punkte"), ">=", 50), [AUSV("\"bestanden mit \" + punkte", function (e) { return "bestanden mit " + e.punkte; })], [AUSV("\"nicht bestanden mit \" + punkte", function (e) { return "nicht bestanden mit " + e.punkte; })])],
+     [{ punkte: 40 }, { punkte: 70 }], null, ["bestanden mit " + p, "nicht bestanden mit " + p]); },
+ function () { var w = eins([60, 61, 75, 76, z(30, 100)]), kr = eins(["an", "aus"]);
+   return ZW([[IV("wind"), w], [SV("kran"), kr]], [KETTE([[VG(IV("wind"), ">", 75), [AUS("Sturm: alles stoppen")]], [VG(IV("wind"), ">", 60), [WENN(VG(SV("kran"), "==", "an"), [AUS("Kran stoppen")], [AUS("Kran bleibt aus")])]]], [AUS("Betrieb normal")])],
+     [{ wind: 80 }, { wind: 70, kran: "an" }, { wind: 70, kran: "aus" }, { wind: 40 }]); },
+ function () { var k = eins(KT); return ZW([[k.v, grenzwertNahe(k.v, grenzen(k), k.lo, k.hi)]], [SCHREIB("Stufe: "), ketteAus(k, "ab", false)], um(k.v, grenzen(k), k.lo, k.hi)); },
+ function () { var k = eins(KT), kn = [ketteAus(k, "auf", false)], x = eins([rund1(k.hi), rund1(k.st[2][0] + schritt(k.v.typ)), k.st[2][0]]), env = {}; env[k.v.n] = x;
+   var st = laufe(kn, env), n = st.bed, kopf = dekl(k.v, x);
+   return { art: "wahl", wahlArt: "code", frage: "Wie viele Bedingungen prüft C# in dieser Kette, und welcher Anweisungsblock läuft?", code: kopf + "\n" + code(kn),
+     wahl: ["3, der hinter else", "3, der hinter der dritten Bedingung", "4, der hinter else", "1, der hinter der ersten Bedingung"], loesung: "3, der hinter else", label: "Richtig ist",
+     weg: liste(st.weg.concat(["Hinter " + cd("else") + " steht keine Bedingung: C# hat 3 Bedingungen geprüft."])),
+     pruef: { lauf: "int anzahl = 0;\nbool Z(bool b) { anzahl++; return b; }\n" + kopf + "\n" + code([ZAEHL(kn[0])]) + "\nConsole.WriteLine(anzahl);", aus: st.aus + "3" } }; },
+ function () { var k = eins(KT), x = grenzwertNahe(k.v, grenzen(k), k.lo, k.hi);
+   var zw = [[VG(k.v, ">=", k.lo), [AUS(k.st[0][1])]]].concat(k.st.slice(0, 2).map(function (s, i) { return [VG(k.v, ">=", s[0]), [AUS(k.st[i + 1][1])]]; }));
+   return ZW([[k.v, x]], [KETTE(zw, [AUS(k.sonst)])], um(k.v, grenzen(k), k.lo, k.hi), "Die erste Bedingung prüft die kleinste Grenze. Was steht im Konsolenfenster?", [k.st[1][1], k.st[2][1]]); },
+ function () { var m = eins([59, 60, 119, 120, z(10, 200)]);
+   return ZW([[IV("minuten"), m]], [KETTE([[VD(IV("minuten"), 60, ">=", 2), [AUS("lang")]], [VD(IV("minuten"), 60, "==", 1), [AUS("mittel")]]], [AUS("kurz")])], [{ minuten: 30 }, { minuten: 90 }, { minuten: 150 }]); },
+ function () { var w = eins(["ja", "Ja", "nein", "vielleicht"]);
+   return ZW([[SV("antwort"), w]], [KETTE([[NICHT(ODER(VG(SV("antwort"), "==", "ja"), VG(SV("antwort"), "==", "nein"))), [AUS("ungültige Eingabe")]], [VG(SV("antwort"), "==", "ja"), [AUS("Weiter")]]], [AUS("Abbruch")])],
+     [{ antwort: "ja" }, { antwort: "nein" }, { antwort: "x" }]); },
+ function () { var a = eins([5, 6, 17, 18, z(2, 70)]), g = eins([3, 10, 12]);
+   return ZW([[IV("alter"), a], [IV("gruppe"), g], [IV("preis")]], [KETTE([[VG(IV("alter"), "<", 6), [SETZE(IV("preis"), "0", function () { return 0; })]], [VG(IV("alter"), "<", 18), [SETZE(IV("preis"), "4", function () { return 4; })]]],
+     [SETZE(IV("preis"), "8", function () { return 8; })]), WENN(UND(VG(IV("gruppe"), ">=", 10), VG(IV("preis"), ">", 0)), [SETZE(IV("preis"), "preis - 1", function (e) { return e.preis - 1; })]),
+     AUSV("\"Preis: \" + preis + \" Euro\"", function (e) { return "Preis: " + e.preis + " Euro"; })], [{ alter: 3 }, { alter: 10, gruppe: 2 }, { alter: 10, gruppe: 12 }, { alter: 30, gruppe: 2 }, { alter: 30, gruppe: 12 }]); },
+ function () { var t = eins([zd(-5, 2), 0.0, 3.0, zd(3, 9)]);
+   return ZW([[DV("temperatur"), t]], [AUS("Wetterbericht"), WENN(VG(DV("temperatur"), "<=", 0.0), [AUS("Frost")]), WENN(VG(DV("temperatur"), "<", 3.0), [AUS("Glättegefahr")]), AUS("Ende")],
+     [{ temperatur: -2.0 }, { temperatur: 1.0 }, { temperatur: 6.0 }]); }
+];
+
+/* ---------- Übungsart „Struktogramm lesen“ (Block 12, 14 bis 17, 19) ---------- */
+/* Mehrfachauswahl mit kurzen Texten (Struktogramm bleibt schmal) und mit langen (Quellcode) */
+var FK = [
+ { v: IV("etage"), werte: [[0, "Empfang"], [1, "Büro"], [2, "Labor"], [3, "Lager"]], sonst: "keine Etage", andere: [4, 5, 9] },
+ { v: IV("taste"), werte: [[1, "Espresso"], [2, "Kaffee"], [3, "Kakao"], [4, "Tee"]], sonst: "keine Auswahl", andere: [0, 5, 7] },
+ { v: IV("programm"), werte: [[1, "Baumwolle 60 °C"], [2, "Feinwäsche 30 °C"], [3, "Wolle 20 °C"]], sonst: "unbekanntes Programm", andere: [0, 4, 6] },
+ { v: IV("gang"), werte: [[1, "anfahren"], [2, "langsam"], [3, "mittel"], [4, "schnell"]], sonst: "Leerlauf", andere: [0, 5] }
+];
+var FKS = [
+ { v: SV("groesse"), werte: [["S", "klein"], ["M", "mittel"], ["L", "groß"]], sonst: "unbekannte Größe", andere: ["XL", "s", "m"] },
+ { v: SV("befehl"), werte: [["start", "Motor läuft"], ["stopp", "Motor steht"], ["pause", "Motor wartet"]], sonst: "unbekannter Befehl", andere: ["Start", "STOPP", "weiter"] },
+ { v: SV("sprache"), werte: [["de", "Hallo"], ["en", "Hello"], ["fr", "Bonjour"]], sonst: "Sprache fehlt", andere: ["it", "DE", "En"] },
+ { v: SV("zone"), werte: [["A", "3,20 Euro"], ["B", "4,10 Euro"], ["C", "5,30 Euro"]], sonst: "Zone unbekannt", andere: ["D", "a", "b"] }
+];
+var FKK = [   // kurz, für Struktogramme
+ { v: IV("taste"), werte: [[1, "Kaffee"], [2, "Tee"], [3, "Kakao"]], sonst: "leer", andere: [0, 4, 7] },
+ { v: IV("etage"), werte: [[0, "Empfang"], [1, "Büro"], [2, "Lager"]], sonst: "keine", andere: [3, 5, 9] },
+ { v: SV("groesse"), werte: [["S", "klein"], ["M", "mittel"], ["L", "groß"]], sonst: "fehlt", andere: ["XL", "s", "m"] },
+ { v: SV("befehl"), werte: [["start", "läuft"], ["stopp", "steht"]], sonst: "unbekannt", andere: ["Start", "STOPP", "pause"] }
+];
+function fallAus(k) { return FALL(k.v.n, function (e) { return e[k.v.n]; }, k.v.typ, k.werte.map(function (w) { return [w[0], [AUS(w[1])]]; }), [AUS(k.sonst)]); }
+function fallWert(k) { return ZUF() < 0.7 ? eins(k.werte)[0] : eins(k.andere); }
+function fallProben(k) { return k.werte.map(function (w) { var p = {}; p[k.v.n] = w[0]; return p; }).concat([(function () { var p = {}; p[k.v.n] = k.andere[0]; return p; })()]); }
+
+function eingabeEl(vars) { return vars.map(function (v) { return { t: "Eingabe: " + v.typ + " " + v.n, id: 0 }; }); }
+function werteSatz(dekls) {
+ return dekls.map(function (p) { return "für " + cd(p[0].n) + " " + cd(einTxt(p[1], p[0].typ).replace(/^"|"$/g, "")); }).join(" und ");
+}
+/* Aufgabe: Struktogramm lesen. dekls: [[Variable, Wert]], knoten: Programm hinter den Eingaben */
+function SA(dekls, knoten, proben, extra, frage, zweizeilig) {
+ if (zweizeilig === undefined || zweizeilig === null) zweizeilig = true;   // Ausgabe über zwei Zeilen: schmaleres Struktogramm (Handy)
+ var ein = dekls.filter(function (p) { return p.length > 1; }), env = {};
+ ein.forEach(function (p) { env[p[0].n] = p[1]; });
+ var el = eingabeEl(ein.map(function (p) { return p[0]; })).concat(stgEl(knoten, zweizeilig));
+ var st = laufe(knoten, env, "stg"), loes = ausText(st.aus);
+ var opts = [];
+ (proben || []).forEach(function (pe) { opts.push(ausText(laufe(knoten, mit(env, pe)).aus)); });
+ (extra || []).forEach(function (x) { opts.push(x); });
+ opts = eindeutig(opts).filter(function (x) { return x !== loes; });
+ if (opts.length < 2 && loes !== LEER) opts.push(LEER);
+ var kopf = dekls.map(function (p) { return p.length > 1 ? dekl(p[0], p[1]) : p[0].typ + " " + p[0].n + ";"; }).join("\n");
+ return { art: "wahl", wahlArt: "konsole", frage: frage || ("Der Benutzer gibt " + werteSatz(ein) + " ein. Was gibt das Programm aus?"),
+  bild: stgSvg(el, "zur Aufgabe"), bildNach: stgSvg(el, "zur Aufgabe, gelaufene Strukturblöcke hinterlegt", st.ids),
+  wahl: mischen([loes].concat(mischen(opts).slice(0, 3))), loesung: loes, label: "Das Programm gibt aus",
+  weg: liste(st.weg) + "<div>Ausgabe:</div><div class=\"konsole\">" + esc(loes) + "</div><div class=\"hinweis\">Hell hinterlegt: die Strukturblöcke in den Zweigen, die gelaufen sind.</div>",
+  pruef: { lauf: kopf + "\n" + code(knoten), aus: loes === LEER ? "" : loes } };
+}
+/* Aufgabe: Bei welcher Eingabe erscheint …? Genau ein Wert der Auswahl ergibt die Ausgabe ziel. */
+function SAW(v, knoten, kandidaten, zweizeilig) {
+ if (zweizeilig === undefined) zweizeilig = true;
+ kandidaten = eindeutig(kandidaten);
+ var aus = kandidaten.map(function (w) { var e = {}; e[v.n] = w; return ausText(laufe(knoten, e, "stg").aus); });
+ var ziel = eins(eindeutig(aus)), mitZiel = kandidaten.filter(function (w, i) { return aus[i] === ziel; });
+ var andere = mischen(kandidaten.filter(function (w, i) { return aus[i] !== ziel; })).slice(0, 3);
+ if (andere.length < 2) return null;
+ var loesW = eins(mitZiel), wahl = mischen([loesW].concat(andere)), e = {}; e[v.n] = loesW;
+ var st = laufe(knoten, e, "stg"), el = eingabeEl([v]).concat(stgEl(knoten, zweizeilig));
+ return { art: "wahl", wahlArt: "code", frage: "Bei welchem dieser Werte von " + cd(v.n) + " gibt das Programm " + cd(ziel.replace(/\n/g, " / ")) + " aus?",
+  bild: stgSvg(el, "zur Aufgabe"), bildNach: stgSvg(el, "zur Aufgabe, gelaufene Strukturblöcke hinterlegt", st.ids),
+  wahl: wahl.map(function (w) { return einTxt(w, v.typ); }), loesung: einTxt(loesW, v.typ), label: "Richtig ist",
+  weg: liste(["Mit " + cd(v.n) + " = " + txt(loesW, v.typ) + ":"].concat(st.weg).concat(andere.map(function (w) { var e2 = {}; e2[v.n] = w;
+    return "Mit " + txt(w, v.typ) + " gibt das Programm " + cd(ausText(laufe(knoten, e2).aus).replace(/\n/g, " / ")) + " aus."; }))),
+  pruef: { welche: { werte: wahl.map(function (w) { return dekl(v, w); }), code: code(knoten), ziel: ziel, loes: wahl.indexOf(loesW) } } };
+}
+/* Aufgabe: Welcher Quellcode passt zum Struktogramm? optionen: Programme (das erste ist richtig), proben: Eingaben zum Unterscheiden */
+function SAQ(dekls, knoten, falsche, proben, gruende, zweizeilig) {
+ if (zweizeilig === undefined) zweizeilig = true;
+ var el = eingabeEl(dekls.map(function (p) { return p[0]; })).concat(stgEl(knoten, zweizeilig));
+ var codes = [code(knoten)].concat(falsche.map(code)), reihe = mischen([0, 1, 2, 3].slice(0, codes.length));
+ var soll = proben.map(function (pe) { return ausText(laufe(knoten, pe).aus); });
+ return { art: "wahl", wahlArt: "quell", frage: "Welcher Quellcode passt zu diesem Struktogramm? Die Zeilen für die Eingabe sind weggelassen.", bild: stgSvg(el, "zur Aufgabe"),
+  wahl: reihe.map(function (i) { return codes[i]; }), loesung: codes[0], label: "Richtig ist der Quellcode",
+  weg: liste(["Der passende Quellcode prüft dieselben Bedingungen in derselben Reihenfolge und hat in jedem Zweig dieselben Anweisungen wie die Spalten des Struktogramms."].concat(gruende)),
+  pruef: { quellcode: { proben: proben.map(function (pe) { return dekls.map(function (p) { return dekl(p[0], pe[p[0].n]); }).join("\n"); }), soll: soll, codes: codes, loes: 0 } } };
+}
+function ieD() { var l = IE.filter(function (k) { return k.v.typ === "double"; }); return eins(l); }
+function ketteKurz(k, n, richtung) {   // die ersten n Grenzen einer Kette (für schmale Struktogramme)
+ var k2 = { v: k.v, st: k.st.slice(0, n), sonst: n < k.st.length ? k.st[n][1] : k.sonst, lo: k.lo, hi: k.hi };
+ return { k: k2, knoten: ketteAus(k2, richtung || "auf", false) };
+}
+
+V.stg[1] = [
+ function () { var k = eins(IE.filter(function (x) { return x.v.typ === "int"; })); return SA([[k.v, ieWert(k)]], ieKnoten(k), um(k.v, [k.g], k.lo, k.hi), [k.ja + "\n" + k.nein]); },
+ function () { var k = ieD(); return SA([[k.v, ieWert(k)]], ieKnoten(k), um(k.v, [k.g], k.lo, k.hi), [k.ja + "\n" + k.nein]); },
+ function () { var k = ie(); return SA([[k.v, ieWert(k)]], [WENN(VG(k.v, k.op, k.g), [AUS(k.ja)]), AUS("Ende")], um(k.v, [k.g], k.lo, k.hi)); },
+ function () { var k = eins(SIE); return SA([[k.v, eins(k.werte)]], [WENN(VG(k.v, "==", k.w), [AUS(k.ja)], [AUS(k.nein)])], [], [k.ja, k.nein]); },
+ function () { var n = eins([3, 4, 5]), x = eins([n * z(2, 20), z(10, 99)]);
+   return SA([[IV("zahl"), x]], [WENN(VM(IV("zahl"), n, "==", 0), [AUS("teilbar")], [AUS("nicht teilbar")])], [], ["teilbar", "nicht teilbar"]); },
+ function () { var t = nahe(18.0, 12, 24, "double");
+   return SA([[DV("temperatur"), t]], [WENN(VG(DV("temperatur"), "<", 18.0), [AUS("zu kalt"), AUS("Heizung ein")], [AUS("gut")])], um(DV("temperatur"), [18.0], 12, 24), ["zu kalt", "Heizung ein\ngut"]); },
+ function () { var k = ie(); return SA([[k.v, k.g]], ieKnoten(k), um(k.v, [k.g], k.lo, k.hi), [k.ja + "\n" + k.nein]); },
+ function () { var k = ie(), s = schritt(k.v.typ); return SAW(k.v, ieKnoten(k), [rund1(k.g - 2 * s), rund1(k.g - s), k.g, rund1(k.g + s), rund1(k.g + 2 * s), k.lo, k.hi]); }
+];
+
+V.stg[2] = [
+ function () { var k = eins(KT), kk = ketteKurz(k, 2); return SA([[k.v, grenzwertNahe(k.v, grenzen(kk.k), k.lo, k.hi)]], [kk.knoten], um(k.v, grenzen(kk.k), k.lo, k.hi), null, null, true); },
+ function () { var k = eins(KT), kk = ketteKurz(k, 3, eins(["auf", "ab"])); return SA([[k.v, grenzwertNahe(k.v, grenzen(k), k.lo, k.hi)]], [kk.knoten], um(k.v, grenzen(k), k.lo, k.hi), null, null, true); },
+ function () { var t = eins([18.4, 18.5, 24.5, 24.6, zd(14, 28)]);
+   return SA([[DV("temperatur"), t]], [WENN(UND(VG(DV("temperatur"), ">=", 18.5), VG(DV("temperatur"), "<=", 24.5)), [AUS("angenehm")], [AUS("Lüftung an")])], [{ temperatur: 20.0 }, { temperatur: 30.0 }], ["angenehm\nLüftung an"]); },
+ function () { var h = eins([5, 6, 21, 22, z(0, 23)]);
+   return SA([[IV("stunde"), h]], [WENN(ODER(VG(IV("stunde"), "<", 6), VG(IV("stunde"), ">=", 22)), [AUS("Nachtruhe")], [AUS("Betrieb")])], [{ stunde: 3 }, { stunde: 12 }], ["Nachtruhe\nBetrieb"]); },
+ function () { var k = eins(FKK.filter(function (x) { return x.v.typ === "int"; })); return SA([[k.v, fallWert(k)]], [fallAus(k)], fallProben(k), null, null, true); },
+ function () { var k = eins(FKK.filter(function (x) { return x.v.typ === "string"; })); return SA([[k.v, fallWert(k)]], [fallAus(k)], fallProben(k), null, null, true); },
+ function () { var a = eins([17, 18, 19, z(12, 40)]), s = eins(["ja", "nein"]);
+   return SA([[IV("alter"), a], [SV("ausweis"), s]], [WENN(VG(IV("alter"), ">=", 18), [WENN(VG(SV("ausweis"), "==", "ja"), [AUS("Einlass")], [AUS("zeigen")])], [AUS("nein")])],
+     [{ alter: 20, ausweis: "ja" }, { alter: 20, ausweis: "nein" }, { alter: 15 }], null, null, true); },
+ function () { var k = eins(KT), kk = ketteKurz(k, 2), s = schritt(k.v.typ), g = grenzen(kk.k);
+   return SAW(k.v, [kk.knoten], [rund1(g[0] - s), g[0], rund1(g[0] + s), rund1(g[1] - s), g[1], rund1(g[1] + s), k.lo, k.hi], true); },
+ function () { var k = eins(KT), kk = ketteKurz(k, 3), x = grenzwertNahe(k.v, grenzen(k), k.lo, k.hi), env = {}; env[k.v.n] = x;
+   var st = laufe([kk.knoten], env, "stg"), el = eingabeEl([k.v]).concat(stgEl([kk.knoten], true));
+   return { art: "wahl", wahlArt: "code", frage: "Der Benutzer gibt für " + cd(k.v.n) + " den Wert " + cd(einTxt(x, k.v.typ)) + " ein. Wie viele Bedingungen prüft das Programm?",
+     bild: stgSvg(el, "zur Aufgabe"), bildNach: stgSvg(el, "zur Aufgabe, gelaufene Strukturblöcke hinterlegt", st.ids),
+     wahl: ["1", "2", "3"], loesung: String(st.bed), label: "Richtig ist", weg: liste(st.weg.concat(["Das Programm hat " + st.bed + " Bedingung" + (st.bed > 1 ? "en" : "") + " geprüft."])),
+     pruef: { lauf: "int anzahl = 0;\nbool Z(bool b) { anzahl++; return b; }\n" + dekl(k.v, x) + "\n" + code([ZAEHL(kk.knoten)]) + "\nConsole.WriteLine(anzahl);", aus: st.aus + st.bed } }; },
+ function () { var w = eins([40, 41, 60, 61, z(20, 90)]);
+   return SA([[IV("wind"), w]], [WENN(VG(IV("wind"), ">", 40), [AUS("Warnung"), WENN(VG(IV("wind"), ">", 60), [AUS("Kran stoppen")])]), AUS("Ende")], um(IV("wind"), [40, 60], 20, 90), null, null, true); }
+];
+
+V.stg[3] = [
+ function () { var k = eins(IE.filter(function (x) { return x.v.typ === "int"; })), gegen = { ">=": ">", ">": ">=", "<": "<=", "<=": "<" }[k.op];
+   var richtig = ieKnoten(k), vertauscht = [WENN(VG(k.v, k.op, k.g), [AUS(k.nein)], [AUS(k.ja)])], op2 = [WENN(VG(k.v, gegen, k.g), [AUS(k.ja)], [AUS(k.nein)])],
+       ohneElse = [WENN(VG(k.v, k.op, k.g), [AUS(k.ja)]), AUS(k.nein)];
+   var pr = [k.lo, rund1(k.g - 1), k.g, rund1(k.g + 1), k.hi].map(function (x) { var p = {}; p[k.v.n] = x; return p; });
+   return SAQ([[k.v, k.g]], richtig, [vertauscht, op2, ohneElse], pr, ["Vertauschte Anweisungsblöcke geben bei jedem Wert das Gegenteil aus.",
+     cd(gegen) + " statt " + cd(k.op) + " antwortet genau auf der Grenze " + txt(k.g, k.v.typ) + " anders.",
+     "Ohne " + cd("else") + " läuft die letzte Ausgabe immer, auch nach der ersten."]); },
+ function () { var k = eins(KT), kk = ketteKurz(k, 3), kn = kk.knoten;
+   var getauscht = KETTE(kn.zw.slice().reverse().map(function (w) { return [w[0], w[1]]; }), kn.sonst);
+   var einzeln = kn.zw.map(function (w) { return WENN(w[0], w[1]); });
+   var gegen = KETTE(kn.zw.map(function (w, i) { return i === 1 ? [VG(k.v, "<=", k.st[1][0]), w[1]] : w; }), kn.sonst);
+   var s = schritt(k.v.typ), pr = [];
+   grenzen(k).forEach(function (g) { [rund1(g - s), g, rund1(g + s)].forEach(function (x) { var p = {}; p[k.v.n] = x; pr.push(p); }); });
+   return SAQ([[k.v, k.st[0][0]]], [kn], [[getauscht], einzeln, [gegen]], pr,
+     ["Mit vertauschter Reihenfolge fängt die erste Bedingung zu viele Werte ab.", "Einzelne " + cd("if") + " ohne " + cd("else") + " prüfen jede Bedingung; dann erscheinen mehrere Ausgaben, und " + cd(k.sonst) + " fehlt ganz.",
+      cd("<=") + " statt " + cd("<") + " ordnet den Wert genau auf der Grenze " + txt(k.st[1][0], k.v.typ) + " anders ein."], true); },
+ function () { var k = eins(FKK), f = fallAus(k);
+   var ohneDefault = FALL(f.cs, f.f, f.typ, f.faelle, null);
+   var getauscht = FALL(f.cs, f.f, f.typ, f.faelle.map(function (x, i) { return [x[0], f.faelle[(i + 1) % f.faelle.length][1]]; }), f.sonst);
+   var kette = KETTE(f.faelle.map(function (x) { return [VG(k.v, "==", x[0]), x[1]]; }).slice(0, f.faelle.length - 1), f.sonst);
+   var pr = k.werte.map(function (w) { var p = {}; p[k.v.n] = w[0]; return p; }).concat(k.andere.map(function (w) { var p = {}; p[k.v.n] = w; return p; }));
+   return SAQ([[k.v, k.werte[0][0]]], [f], [[ohneDefault], [getauscht], [kette]], pr,
+     ["Ohne " + cd("default") + " gibt das Programm bei einem anderen Wert nichts aus; das Struktogramm hat eine Spalte default.",
+      "Vertauschte Fälle geben zu einem Wert den Text eines anderen aus.",
+      "Die Kette prüft nur " + (f.faelle.length - 1) + " der " + f.faelle.length + " Werte; der letzte landet bei " + cd("else") + "."], true); },
+ function () { var r = eins(["ja", "nein"]), t = eins([4.9, 5.0, 25.0, 25.1, zd(-5, 32)]);
+   return SA([[SV("regen"), r], [DV("temperatur"), t]], [WENN(VG(SV("regen"), "==", "ja"), [WENN(VG(DV("temperatur"), "<", 5.0), [AUS("Glätte")], [AUS("Schirm")])],
+     [WENN(VG(DV("temperatur"), ">", 25.0), [AUS("Sonnenschutz")], [AUS("nichts")])])],
+     [{ regen: "ja", temperatur: 2.0 }, { regen: "ja", temperatur: 12.0 }, { regen: "nein", temperatur: 30.0 }, { regen: "nein", temperatur: 12.0 }], null, null, true); },
+ function () { var m = eins(["Hand", "Auto"]), k = eins(FKK.filter(function (x) { return x.v.typ === "int"; })), w = fallWert(k);
+   return SA([[SV("modus"), m], [k.v, w]], [WENN(VG(SV("modus"), "==", "Hand"), [fallAus(k)], [AUS("Automatik")])],
+     fallProben(k).map(function (p) { return mit(p, { modus: "Hand" }); }).concat([{ modus: "Auto" }]), null, null, true); },
+ function () { var k = eins(KT), kk = ketteKurz(k, 3), s = schritt(k.v.typ), g = grenzen(k);
+   return SAW(k.v, [kk.knoten], [k.lo, rund1(g[0] - s), g[0], rund1(g[1] - s), g[1], rund1(g[2] - s), g[2], k.hi].filter(function (x, i, l) { return l.indexOf(x) === i; }), true); },
+ function () { var s = eins([19, 20, 21, 49, 50, 51, z(1, 80)]);
+   return SA([[IV("stueckzahl"), s], [IV("rabatt")]], [KETTE([[VG(IV("stueckzahl"), ">=", 50), [SETZE(IV("rabatt"), "10", function () { return 10; })]], [VG(IV("stueckzahl"), ">=", 20), [SETZE(IV("rabatt"), "5", function () { return 5; })]]],
+     [SETZE(IV("rabatt"), "0", function () { return 0; })]), AUSV("rabatt + \" %\"", function (e) { return e.rabatt + " %"; })],
+     [{ stueckzahl: 60 }, { stueckzahl: 30 }, { stueckzahl: 5 }], null, null, false); },
+ function () { var a = eins([5, 6, 17, 18, z(2, 70)]), sch = eins(["ja", "nein"]);
+   return SA([[IV("alter"), a], [SV("schueler"), sch]], [KETTE([[VG(IV("alter"), "<", 6), [AUS("frei")]], [ODER(VG(IV("alter"), "<", 18), VG(SV("schueler"), "==", "ja")), [AUS("ermäßigt")]]], [AUS("voll")])],
+     [{ alter: 4 }, { alter: 12 }, { alter: 30, schueler: "nein" }], null, null, true); }
+];
+
+/* ---------- Übungsart „Mehrfachauswahl: welcher Fall?“ (Block 17) ---------- */
+function fallLabel(n, w) {   // Fall, der läuft: "case 2:" oder "default:"
+ var t = n.faelle.filter(function (f) { return f[0] === w; });
+ return t.length ? "case " + lit(w, n.typ) + ":" : (n.sonst ? "default:" : "kein Fall");
+}
+/* Welcher Fall läuft? Antwort als Marke; geprüft wird die Ausgabe, die zu genau diesem Fall gehört */
+function FW(dekls, n, wertAusdruck) {
+ var env = {}; dekls.forEach(function (p) { env[p[0].n] = p[1]; });
+ var w = n.f(env), st = laufe([n], env), loes = fallLabel(n, w);
+ var wahl = n.faelle.map(function (f) { return "case " + lit(f[0], n.typ) + ":"; }).concat(n.sonst ? ["default:"] : []);
+ var c = dekls.map(function (p) { return dekl(p[0], p[1]); }).join("\n") + "\n" + code([n]);
+ return { art: "wahl", wahlArt: "code", frage: "Welcher Fall läuft" + (wertAusdruck ? ", wenn " + wertAusdruck : "") + "?", code: c, wahl: wahl, loesung: loes, label: "Richtig ist",
+  weg: liste(st.weg) + "<div>Im Konsolenfenster steht:</div><div class=\"konsole\">" + esc(ausText(st.aus)) + "</div>",
+  pruef: { lauf: c, aus: st.aus.replace(/\n$/, "") } };
+}
+function FKwahl() { return eins(FK); }
+function FKSwahl() { return eins(FKS); }
+function fehlerFrage(c, frage, wahl, gruende, codes) {
+ return { art: "wahl", wahlArt: "lang", frage: frage, code: c, wahl: mischen(wahl), loesung: wahl[0], label: "Richtig ist",
+  weg: gruende, pruef: { uebersetzt: [c], codes: codes } };
+}
+
+V.fall[1] = [
+ function () { var k = FKwahl(); return ZW([[k.v, eins(k.werte)[0]]], [fallAus(k)], fallProben(k)); },
+ function () { var k = FKwahl(); return ZW([[k.v, eins(k.andere)]], [fallAus(k)], fallProben(k)); },
+ function () { var k = FKwahl(); return ZW([[k.v, fallWert(k)]], [fallAus(k)], fallProben(k)); },
+ function () { var k = FKSwahl(); return ZW([[k.v, eins(k.werte)[0]]], [fallAus(k)], fallProben(k)); },
+ function () { var k = FKSwahl(); return ZW([[k.v, eins(k.andere)]], [fallAus(k)], fallProben(k)); },
+ function () { var k = FKwahl(); return ZW([[k.v, fallWert(k)]], [fallAus(k), AUS("Auswahl beendet")], fallProben(k), null, ["Auswahl beendet"]); },
+ function () { var w = eins([1, 2, 3, 0, 5]);
+   return ZW([[IV("taste"), w]], [FALL("taste", function (e) { return e.taste; }, "int", [[1, [AUS("Espresso"), AUS("kleine Tasse")]], [2, [AUS("Kaffee"), AUS("große Tasse")]], [3, [AUS("Tee")]]], [AUS("keine Auswahl")])],
+     [{ taste: 1 }, { taste: 2 }, { taste: 3 }, { taste: 9 }], null, ["Espresso", "Kaffee"]); },
+ function () { var k = eins(FK.concat(FKS)); return FW([[k.v, fallWert(k)]], fallAus(k)); }
+];
+
+V.fall[2] = [
+ function () { var k = eins(FKS.filter(function (x) { return x.v.n !== "zone"; })), w = eins(k.werte)[0];
+   return ZW([[k.v, eins([gross(w), w.toUpperCase(), w])]], [fallAus(k)], fallProben(k), "Achten Sie auf Groß- und Kleinbuchstaben. Was steht im Konsolenfenster?"); },
+ function () { var x = z(10, 99);
+   return ZW([[IV("nummer"), x]], [FALL("nummer % 4", function (e) { return e.nummer % 4; }, "int", [[0, [AUS("Gruppe A")]], [1, [AUS("Gruppe B")]], [2, [AUS("Gruppe C")]]], [AUS("Gruppe D")])],
+     [{ nummer: 40 }, { nummer: 41 }, { nummer: 42 }, { nummer: 43 }]); },
+ function () { var m = eins([z(0, 80), 14, 15, 29, 30, 45]);
+   return ZW([[IV("minuten"), m]], [FALL("minuten / 15", function (e) { return Math.floor(e.minuten / 15); }, "int", [[0, [AUS("kostenlos")]], [1, [AUS("1 Euro")]], [2, [AUS("2 Euro")]]], [AUS("Tageskarte 5 Euro")])],
+     [{ minuten: 5 }, { minuten: 20 }, { minuten: 35 }, { minuten: 70 }]); },
+ function () { var z0 = eins(["A", "B", "C", "D", "a"]);
+   return ZW([[SV("zone"), z0], [SV("farbe")]], [FALL("zone", function (e) { return e.zone; }, "string",
+     [["A", [SETZE(SV("farbe"), "\"grün\"", function () { return "grün"; })]], ["B", [SETZE(SV("farbe"), "\"gelb\"", function () { return "gelb"; })]], ["C", [SETZE(SV("farbe"), "\"rot\"", function () { return "rot"; })]]],
+     [SETZE(SV("farbe"), "\"grau\"", function () { return "grau"; })]), AUSV("\"Fahrkarte \" + farbe", function (e) { return "Fahrkarte " + e.farbe; })],
+     [{ zone: "A" }, { zone: "B" }, { zone: "C" }, { zone: "X" }], null, ["Fahrkarte farbe"]); },
+ function () { var w = eins([1, 2, 3, 6]);
+   return ZW([[IV("taste"), w]], [SCHREIB("Auswahl: "), FALL("taste", function (e) { return e.taste; }, "int", [[1, [AUS("Espresso")]], [2, [AUS("Kaffee")]], [3, [AUS("Tee")]]], [AUS("nichts")])],
+     [{ taste: 1 }, { taste: 2 }, { taste: 3 }, { taste: 7 }], null, ["Auswahl:\nKaffee", "Auswahl:\nnichts"]); },
+ function () { var k = eins(FKS); return FW([[k.v, eins([gross(eins(k.werte)[0]), eins(k.werte)[0], eins(k.andere)])]], fallAus(k)); },
+ function () { var w = eins([1, 2, 3, 4, 8]);
+   return ZW([[IV("taste"), w]], [FALL("taste", function (e) { return e.taste; }, "int", [[1, [AUS("Espresso")]], [2, [AUS("Kaffee")]], [3, [AUS("Kakao")]], [4, [AUS("Tee")]]], [AUS("keine Auswahl")]),
+     WENN(VG(IV("taste"), "==", 4), [AUS("Teebeutel nachfüllen")])], [{ taste: 1 }, { taste: 4 }, { taste: 9 }], null, ["Tee", "Teebeutel nachfüllen"]); },
+ function () { var k = eins(FK), w = eins(k.werte)[0] + 1;
+   var kn = [SETZE(k.v, k.v.n + " - 1", function (e) { return e[k.v.n] - 1; }), fallAus(k)];
+   return ZW([[k.v, w]], kn, fallProben(k).map(function (p) { var q = {}; q[k.v.n] = p[k.v.n] + 1; return q; }), "Achten Sie auf die erste Zeile nach der Deklaration. Was steht im Konsolenfenster?",
+     [ausText(laufe([fallAus(k)], (function () { var e = {}; e[k.v.n] = w; return e; })()).aus)]); },
+ function () { var k = FKwahl(), w = eins(k.andere), f = fallAus(k), ohne = FALL(f.cs, f.f, f.typ, f.faelle, null);
+   return ZW([[k.v, w]], [ohne, AUS("fertig")], fallProben(k), "Diese Mehrfachauswahl hat kein default. Was steht im Konsolenfenster?", [k.sonst + "\nfertig"]); }
+];
+
+V.fall[3] = [
+ function () { var m = eins(["Hand", "Auto", "hand"]), k = FKwahl(), w = fallWert(k);
+   return ZW([[SV("modus"), m], [k.v, w]], [WENN(VG(SV("modus"), "==", "Hand"), [fallAus(k)], [AUS("Automatik läuft")])],
+     fallProben(k).map(function (p) { return mit(p, { modus: "Hand" }); }).concat([{ modus: "Auto" }])); },
+ function () { var w = eins([1, 2, 2, 3, 9]), mi = eins(["ja", "nein"]);
+   return ZW([[IV("taste"), w], [SV("milch"), mi]], [FALL("taste", function (e) { return e.taste; }, "int", [[1, [AUS("Espresso")]], [2, [WENN(VG(SV("milch"), "==", "ja"), [AUS("Kaffee mit Milch")], [AUS("Kaffee schwarz")])]], [3, [AUS("Tee")]]],
+     [AUS("keine Auswahl")])], [{ taste: 1 }, { taste: 2, milch: "ja" }, { taste: 2, milch: "nein" }, { taste: 7 }]); },
+ function () { var g = eins(["S", "M", "L", "XL"]), m = z(2, 5);
+   return ZW([[SV("groesse"), g], [IV("menge"), m], [IV("preis")]], [FALL("groesse", function (e) { return e.groesse; }, "string",
+     [["S", [SETZE(IV("preis"), "8", function () { return 8; })]], ["M", [SETZE(IV("preis"), "10", function () { return 10; })]], ["L", [SETZE(IV("preis"), "12", function () { return 12; })]]],
+     [SETZE(IV("preis"), "15", function () { return 15; })]), AUSV("\"Summe: \" + preis * menge + \" Euro\"", function (e) { return "Summe: " + e.preis * e.menge + " Euro"; })],
+     [{ groesse: "S" }, { groesse: "M" }, { groesse: "L" }, { groesse: "XS" }], null, ["Summe: " + (15 * m) + " Euro", "Summe: " + (12 * m) + " Euro"]); },
+ function () { var c = "int taste = 1;\nswitch (taste)\n{\n    case 1:\n        Console.WriteLine(\"Kaffee\");\n    case 2:\n        Console.WriteLine(\"Tee\");\n        break;\n}";
+   return fehlerFrage(c, "Was geschieht beim Übersetzen?", ["Der Compiler meldet CS0163: Der Fall " + "case 1: endet nicht mit break.", "Das Programm gibt Kaffee und Tee aus.", "Das Programm gibt nur Kaffee aus.", "Der Compiler meldet CS0152: doppelter Wert."],
+     liste(["Jeder Fall endet mit " + cd("break") + ". Fehlt es, meldet der Compiler " + cd("CS0163") + ": „Das Steuerelement kann nicht von einer case-Bezeichnung (\"case 1:\") zur nächsten fortfahren.“", "Das Programm startet erst, wenn " + cd("break;") + " hinter " + cd("Console.WriteLine(\"Kaffee\");") + " steht."]), ["CS0163"]); },
+ function () { var w = eins([1, 2, 3]), c = "int taste = " + w + ";\nswitch (taste)\n{\n    case 1:\n        Console.WriteLine(\"Kaffee\");\n        break;\n    case 2:\n        Console.WriteLine(\"Tee\");\n        break;\n    case 1:\n        Console.WriteLine(\"Kakao\");\n        break;\n}";
+   return fehlerFrage(c, "Was geschieht beim Übersetzen?", ["Der Compiler meldet CS0152: Der Wert 1 steht zweimal hinter case.", "Bei 1 gibt das Programm Kaffee aus, der zweite Fall wird übersprungen.", "Bei 1 gibt das Programm Kaffee und Kakao aus.", "Der Compiler meldet CS0163: break fehlt."],
+     liste(["Jeder Wert darf nur einmal hinter " + cd("case") + " stehen. Der Compiler meldet " + cd("CS0152") + ": „Die switch-Anweisung enthält mehrere case-Bezeichnungen mit dem Wert \"1\".“", "In einer else-if-Kette fiele ein doppelter Vergleich erst beim Test auf."]), ["CS0152"]); },
+ function () { var c = "int wind = 80;\nswitch (wind)\n{\n    case > 75:\n        Console.WriteLine(\"Sturm\");\n        break;\n    default:\n        Console.WriteLine(\"kein Sturm\");\n        break;\n}";
+   return fehlerFrage(c, "Die Schule nutzt C# 7.3. Was geschieht beim Übersetzen?", ["Der Compiler meldet einen Fehler: Hinter case steht in C# 7.3 ein fester Wert, kein Bereich.", "Das Programm gibt Sturm aus.", "Das Programm gibt kein Sturm aus.", "Das Programm gibt Sturm und kein Sturm aus."],
+     liste(["Hinter " + cd("case") + " steht ein fester Wert. " + cd("case > 75:") + " meldet in C# 7.3 " + cd("CS8370") + " („Das Feature \"relationales Muster\" ist in C# 7.3 nicht verfügbar.“).", "Bereiche prüft die else-if-Kette: " + cd("if (wind > 75)") + "."]), ["CS8370"]); },
+ function () { var k = eins(FK.concat(FKS).filter(function (x) { return x.werte.length >= 3; })), f = fallAus(k);
+   var kette = [KETTE(f.faelle.map(function (x) { return [VG(k.v, "==", x[0]), x[1]]; }), f.sonst)];
+   var ohneDefault = FALL(f.cs, f.f, f.typ, f.faelle, null);
+   var getauscht = FALL(f.cs, f.f, f.typ, f.faelle.map(function (x, i) { return [x[0], f.faelle[(i + 1) % f.faelle.length][1]]; }), f.sonst);
+   var weniger = FALL(f.cs, f.f, f.typ, f.faelle.slice(0, f.faelle.length - 1), f.sonst);
+   var codes = [code([f]), code([ohneDefault]), code([getauscht]), code([weniger])], reihe = mischen([0, 1, 2, 3]);
+   var pr = k.werte.map(function (w) { return w[0]; }).concat(k.andere);
+   return { art: "wahl", wahlArt: "quell", frage: "Welche Mehrfachauswahl gibt bei jedem Wert dasselbe aus wie diese Kette?", code: code(kette),
+     wahl: reihe.map(function (i) { return codes[i]; }), loesung: codes[0], label: "Richtig ist",
+     weg: liste(["Jede Bedingung der Kette prüft mit " + cd("==") + " dieselbe Variable " + cd(k.v.n) + ": Aus jeder Bedingung wird ein Fall mit demselben Text, aus " + cd("else") + " wird " + cd("default") + ".",
+       "Ohne " + cd("default") + " fehlt die Ausgabe " + cd(k.sonst) + "; vertauschte Texte passen nicht zu den Werten; fehlt ein Fall, landet sein Wert bei " + cd("default") + "."]),
+     pruef: { quellcode: { proben: pr.map(function (w) { return dekl(k.v, w); }), soll: pr.map(function (w) { var e = {}; e[k.v.n] = w; return ausText(laufe(kette, e).aus); }), codes: codes, loes: 0 } } }; },
+ function () { var h = z(0, 23);
+   return ZW([[IV("stunde"), h]], [FALL("stunde / 6", function (e) { return Math.floor(e.stunde / 6); }, "int", [[0, [AUS("Nacht")]], [1, [AUS("Morgen")]], [2, [AUS("Mittag")]]], [AUS("Abend")])],
+     [{ stunde: 2 }, { stunde: 8 }, { stunde: 14 }, { stunde: 20 }]); }
+];
+
+/* ---------- Übungsart „Grenzwerte wählen“ (Block 18, 19, 20) ---------- */
+/* Aufgabentexte mit einer Grenze: Satz, Variable, Vergleich, Grenze, Ausgabe wahr, Ausgabe falsch */
+var GT = [
+ ["Ab 16 Jahren gibt der Automat ein Ticket aus.", IV("alter"), ">=", 16, "Ticket", "kein Ticket"],
+ ["Über 23,0 kg kostet der Koffer einen Zuschlag.", DV("gewicht"), ">", 23.0, "Zuschlag", "kein Zuschlag"],
+ ["Unter 20 % Füllstand meldet der Drucker „Toner wechseln“.", IV("fuellstand"), "<", 20, "Toner wechseln", "Toner reicht"],
+ ["Bis 2,0 kg geht die Sendung als Päckchen.", DV("gewicht"), "<=", 2.0, "Päckchen", "Paket"],
+ ["Ab 85 dB muss man Gehörschutz tragen.", IV("lautstaerke"), ">=", 85, "Gehörschutz tragen", "kein Gehörschutz nötig"],
+ ["Über 30 km/h zeigt die Tafel „Langsam!“.", IV("tempo"), ">", 30, "Langsam!", "Danke!"],
+ ["Unter 11,8 V meldet das Ladegerät „Akku laden“.", DV("spannung"), "<", 11.8, "Akku laden", "Akku in Ordnung"],
+ ["Bis 3 Fehler ist die Prüfung bestanden.", IV("fehler"), "<=", 3, "bestanden", "nicht bestanden"]
+];
+function liste3(l, typ) { return l.map(function (x) { return einTxt(x, typ); }).join("; "); }
+/* Werte eines Vergleichs an einer Liste von Testwerten (für Lösungsweg und Prüfung) */
+function anWerten(b, v, werte) {
+ return werte.map(function (x) { var e = {}; e[v.n] = x; return b.f(e); });
+}
+/* Drei Testwerte an einer Grenze: Auswahl aus vier Mengen */
+function DREI(v, b, g, frageText) {
+ var s = schritt(v.typ), r = function (x) { return rund1(x); };
+ var richtig = [r(g - s), g, r(g + s)];
+ var falsch = [[g, r(g + s), r(g + 2 * s)], [r(g - 2 * s), r(g - s), g], [r(g - 10 * s), g, r(g + 10 * s)]];
+ if (v.typ === "double") falsch[2] = [r(g - 1), g, r(g + 1)];
+ var alle = [richtig].concat(falsch), wahl = mischen(alle.map(function (l) { return liste3(l, v.typ); }));
+ var w = anWerten(b, v, richtig);
+ return { art: "wahl", wahlArt: "code", frage: frageText || ("Welche drei Testwerte prüfen die Grenze der Bedingung " + cd(b.cs) + "? " + (v.typ === "double" ? "Die Eingabe hat eine Nachkommastelle." : "Die Eingabe ist eine ganze Zahl.")),
+  wahl: wahl, loesung: liste3(richtig, v.typ), label: "Richtig ist",
+  weg: liste(["Die Grenze ist " + txt(g, v.typ) + ". Grenzwerte sind knapp unter, genau auf und knapp über der Grenze; knapp heißt " + (v.typ === "double" ? "bei einer Nachkommastelle 0,1" : "bei ganzen Zahlen 1") + " daneben.",
+   cd(b.cs) + " ergibt bei " + txt(richtig[0], v.typ) + " " + bw(w[0]) + ", bei " + txt(g, v.typ) + " " + bw(w[1]) + ", bei " + txt(richtig[2], v.typ) + " " + bw(w[2]) + ".",
+   "Werte weiter weg oder nur auf einer Seite der Grenze zeigen nicht, ob die Grenze dazugehört."]),
+  pruef: { grenz: { dekl: v.typ + " " + v.n, cs: b.cs, werte: richtig.map(function (x) { return lit(x, v.typ); }), soll: w, grenze: lit(g, v.typ), schritt: s } } };
+}
+/* Welcher Testwert deckt den Fehler auf? richtig und falsch sind Bedingungen; genau ein Wert der Auswahl unterscheidet sie */
+function AUFDECKEN(v, br, bf, kand, kontext) {
+ kand = eindeutig(kand);
+ var unter = kand.filter(function (x) { var e = {}; e[v.n] = x; return br.f(e) !== bf.f(e); });
+ var gleich = kand.filter(function (x) { return unter.indexOf(x) < 0; });
+ if (unter.length < 1 || gleich.length < 3) return null;
+ var loes = eins(unter), wahl = mischen([loes].concat(mischen(gleich).slice(0, 3))), e = {}; e[v.n] = loes;
+ return { art: "wahl", wahlArt: "code", frage: kontext + " Welcher Testwert deckt den Fehler auf?",
+  code: "// richtig:\nif (" + br.cs + ")\n// Mitschüler:\nif (" + bf.cs + ")",
+  wahl: wahl.map(function (x) { return einTxt(x, v.typ); }), loesung: einTxt(loes, v.typ), label: "Richtig ist",
+  weg: liste(wahl.map(function (x) { var e2 = {}; e2[v.n] = x; var a = br.f(e2), b = bf.f(e2);
+    return "Bei " + txt(x, v.typ) + ": richtig " + bw(a) + ", beim Mitschüler " + bw(b) + (a === b ? ", gleich." : ", verschieden: Dieser Testfall ist nicht bestanden."); })
+   .concat(["Nur ein Testwert, bei dem beide Bedingungen Verschiedenes ergeben, deckt den Fehler auf."])),
+  pruef: { aufdecken: { dekl: v.typ + " " + v.n, richtig: br.cs, falsch: bf.cs, werte: wahl.map(function (x) { return lit(x, v.typ); }), loes: wahl.indexOf(loes) } } };
+}
+function gt() { var g = eins(GT); return { satz: g[0], v: g[1], op: g[2], g: g[3], ja: g[4], nein: g[5] }; }
+var GEGEN = { ">=": ">", ">": ">=", "<": "<=", "<=": "<" };
+
+V.grenze[1] = [
+ function () { var k = kI(), op = OPS(); return DREI(k.v, VG(k.v, op, k.g), k.g); },
+ function () { var k = kD(), op = OPS(); return DREI(k.v, VG(k.v, op, k.g), k.g); },
+ function () { var t = gt(); return DREI(t.v, VG(t.v, t.op, t.g), t.g, "„" + t.satz + "“ Welche drei Testwerte prüfen diese Grenze?"); },
+ function () { var t = gt(), b = VG(t.v, t.op, t.g), e = {}; e[t.v.n] = t.g; var r = b.f(e);
+   return { art: "wahl", wahlArt: "konsole", frage: "„" + t.satz + "“ Welche Ausgabe erwarten Sie beim Testwert " + cd(einTxt(t.g, t.v.typ)) + ", genau auf der Grenze?",
+     wahl: mischen([t.ja, t.nein]), loesung: r ? t.ja : t.nein, label: "Erwartet ist",
+     weg: liste(["Die erwartete Ausgabe kommt aus dem Aufgabentext, nicht aus einem Programm.", "„" + { ">=": "Ab", ">": "Über", "<": "Unter", "<=": "Bis" }[t.op] + " " + txt(t.g, t.v.typ) + "“ heißt " + cd(b.cs) + ": " + ({ ">=": "die Grenze gehört dazu", "<=": "die Grenze gehört dazu", ">": "die Grenze gehört nicht dazu", "<": "die Grenze gehört nicht dazu" }[t.op]) + ".",
+       "Bei " + txt(t.g, t.v.typ) + " ergibt " + cd(b.cs) + " " + bw(r) + ": erwartet " + cd(r ? t.ja : t.nein) + "."]),
+     pruef: { lauf: dekl(t.v, t.g) + "\n" + code([WENN(b, [AUS(t.ja)], [AUS(t.nein)])]), aus: r ? t.ja : t.nein } }; },
+ function () { var t = gt(), s = schritt(t.v.typ), br = VG(t.v, t.op, t.g), bf = VG(t.v, GEGEN[t.op], t.g);
+   var weit = [rund1(t.g - 10 * s), rund1(t.g + 10 * s)], e1 = {}, e2 = {}; e1[t.v.n] = weit[0]; e2[t.v.n] = weit[1];
+   return { art: "wahl", wahlArt: "lang", frage: "„" + t.satz + "“ Ein Mitschüler schreibt " + cd(bf.cs) + " statt " + cd(br.cs) + " und testet nur mit " + cd(einTxt(weit[0], t.v.typ)) + " und " + cd(einTxt(weit[1], t.v.typ)) + ". Findet er den Fehler?",
+     wahl: mischen(["Nein; nur der Testwert genau auf der Grenze, " + einTxt(t.g, t.v.typ) + ", deckt ihn auf.", "Ja, mit " + einTxt(weit[0], t.v.typ) + ".", "Ja, mit " + einTxt(weit[1], t.v.typ) + ".", "Ja, mit beiden Werten."]),
+     loesung: "Nein; nur der Testwert genau auf der Grenze, " + einTxt(t.g, t.v.typ) + ", deckt ihn auf.", label: "Richtig ist",
+     weg: liste(["Bei " + txt(weit[0], t.v.typ) + " und " + txt(weit[1], t.v.typ) + " ergeben " + cd(br.cs) + " und " + cd(bf.cs) + " dasselbe; beide Testfälle bestehen.", "Die zwei Bedingungen unterscheiden sich nur genau auf der Grenze " + txt(t.g, t.v.typ) + "."]),
+     pruef: { aufdecken: { dekl: t.v.typ + " " + t.v.n, richtig: br.cs, falsch: bf.cs, werte: [lit(weit[0], t.v.typ), lit(weit[1], t.v.typ), lit(t.g, t.v.typ)], loes: 2 } } }; },
+ function () { var k = kD(), s = 0.1, g = k.g, l = [rund1(g + s), rund1(g + 1), g, rund1(g - s)];
+   return { art: "wahl", wahlArt: "code", frage: "Die Grenze ist " + cd(einTxt(g, "double")) + ", die Eingabe hat eine Nachkommastelle. Welcher Testwert liegt knapp über der Grenze?",
+     wahl: mischen(l.map(function (x) { return einTxt(x, "double"); })), loesung: einTxt(rund1(g + s), "double"), label: "Richtig ist",
+     weg: liste(["Knapp heißt so nah, wie die Eingabe angegeben wird: bei einer Nachkommastelle 0,1 daneben.", txt(g, "double") + " + 0,1 = " + txt(rund1(g + s), "double") + "."]), pruef: null }; },
+ function () { var k = kI(), g = k.g, l = [g - 1, g - 10, g, g + 1];
+   return { art: "wahl", wahlArt: "code", frage: "Die Grenze ist " + cd(String(g)) + ", die Eingabe ist eine ganze Zahl. Welcher Testwert liegt knapp unter der Grenze?",
+     wahl: mischen(l.map(String)), loesung: String(g - 1), label: "Richtig ist",
+     weg: liste(["Bei ganzen Zahlen heißt knapp 1 daneben: " + g + " − 1 = " + (g - 1) + "."]), pruef: null }; }
+];
+
+V.grenze[2] = [
+ function () { var k = kI(), a = k.g, b = a + z(10, 30);
+   var richtig = [a - 1, a, a + 1, b - 1, b, b + 1], f1 = [a, a + 1, a + 2, b - 2, b - 1, b], f2 = [a - 1, a, a + 1, Math.round((a + b) / 2)], f3 = [a - 10, a, Math.round((a + b) / 2), b, b + 10];
+   var br = UND(VG(k.v, ">=", a), VG(k.v, "<=", b)), w = anWerten(br, k.v, richtig);
+   return { art: "wahl", wahlArt: "code", frage: "Welche Testwerte prüfen beide Grenzen der Bedingung " + cd(br.cs) + "? Die Eingabe ist eine ganze Zahl.",
+     wahl: mischen([richtig, f1, f2, f3].map(function (l) { return liste3(l, "int"); })), loesung: liste3(richtig, "int"), label: "Richtig ist",
+     weg: liste(["Zwei Grenzen, " + a + " und " + b + ": an jeder drei Grenzwerte, zusammen sechs.", "Die Bedingung ergibt bei " + richtig.map(function (x, i) { return x + " " + bw(w[i]); }).join(", ") + "."]),
+     pruef: { grenz: { dekl: "int " + k.v.n, cs: br.cs, werte: richtig.map(String), soll: w, grenze: String(a), schritt: 1, zwei: String(b) } } }; },
+ function () { var t = gt(), s = schritt(t.v.typ), br = VG(t.v, t.op, t.g), bf = VG(t.v, GEGEN[t.op], t.g);
+   return AUFDECKEN(t.v, br, bf, [rund1(t.g - s), t.g, rund1(t.g + s), rund1(t.g + 7 * s), rund1(t.g - 7 * s)], "„" + t.satz + "“ Ein Mitschüler hat " + cd(bf.cs) + " geschrieben."); },
+ function () { var k = kD(), op = eins(["<", ">"]), br = VG(k.v, op, k.g), bf = VG(k.v, GEGEN[op], k.g);
+   return AUFDECKEN(k.v, br, bf, [rund1(k.g - 0.1), k.g, rund1(k.g + 0.1), rund1(k.g + 2), rund1(k.g - 2)], "Richtig ist " + cd(br.cs) + ", ein Mitschüler hat " + cd(bf.cs) + " geschrieben."); },
+ function () { var t = gt(), s = schritt(t.v.typ), fehler = eins([true, false]), x = eins([rund1(t.g - s), t.g, rund1(t.g + s)]);
+   var br = VG(t.v, t.op, t.g), bp = fehler ? VG(t.v, GEGEN[t.op], t.g) : br, e = {}; e[t.v.n] = x;
+   var erw = br.f(e) ? t.ja : t.nein, ist = bp.f(e) ? t.ja : t.nein, ok = erw === ist;
+   var prog = [WENN(bp, [AUS(t.ja)], [AUS(t.nein)])];
+   return { art: "wahl", wahlArt: "lang", frage: "„" + t.satz + "“ Testfall: Eingabe " + cd(einTxt(x, t.v.typ)) + ", erwartete Ausgabe " + cd(erw) + ". Besteht dieses Programm den Testfall?",
+     code: code(prog), wahl: ["ja", "nein"], loesung: ok ? "ja" : "nein", label: "Richtig ist",
+     weg: liste(["Die erwartete Ausgabe kommt aus dem Aufgabentext: " + cd(erw) + ".", "Das Programm: " + bp.erkl(e)[0] + " Tatsächliche Ausgabe " + cd(ist) + ".",
+       ok ? "Tatsächliche und erwartete Ausgabe stimmen überein: bestanden." : "Sie stimmen nicht überein: nicht bestanden. Richtig wäre " + cd(br.cs) + "."]),
+     pruef: { testfall: { kopf: dekl(t.v, x), richtig: code([WENN(br, [AUS(t.ja)], [AUS(t.nein)])]), programm: code(prog), erwartet: erw, bestanden: ok } } }; },
+ function () { var a = 18.5, b = 24.5, x = eins([24.6, 18.4, 24.5, 18.5]), br = UND(VG(DV("temperatur"), ">=", a), VG(DV("temperatur"), "<=", b)), e = { temperatur: x }, r = br.f(e);
+   return { art: "wahl", wahlArt: "konsole", frage: "„Von 18,5 °C bis 24,5 °C ist es angenehm, sonst läuft die Lüftung.“ Welche Ausgabe erwarten Sie beim Testwert " + cd(einTxt(x, "double")) + "?",
+     wahl: mischen(["angenehm", "Lüftung an"]), loesung: r ? "angenehm" : "Lüftung an", label: "Erwartet ist",
+     weg: liste(["„Von … bis“: Beide Grenzen gehören zum Bereich, " + cd(br.cs) + ".", txt(x, "double") + (r ? " liegt im Bereich." : " liegt außerhalb.")]),
+     pruef: { lauf: dekl(DV("temperatur"), x) + "\n" + code([WENN(br, [AUS("angenehm")], [AUS("Lüftung an")])]), aus: r ? "angenehm" : "Lüftung an" } }; },
+ function () { var k = eins(KT), n = eins([2, 3]);
+   return { art: "wahl", wahlArt: "code", frage: "Eine Kette teilt " + cd(k.v.n) + " an " + n + " Grenzen in " + (n + 1) + " Bereiche. Wie viele Grenzwerte gehören mindestens in die Testtabelle?",
+     wahl: mischen(["3", "6", "9", "12"].filter(function (x, i) { return i < 4; })), loesung: String(3 * n), label: "Richtig ist",
+     weg: liste(["An jeder Grenze drei Grenzwerte: knapp unter, genau auf, knapp über.", n + " Grenzen · 3 = " + 3 * n + "."]), pruef: null }; },
+ function () { var k = kI(), a = k.g, b = a + z(10, 30), br = UND(VG(k.v, ">=", a), VG(k.v, "<=", b)), bf = VG(k.v, ">=", a);
+   return AUFDECKEN(k.v, br, bf, [a - 1, a, a + 1, Math.round((a + b) / 2), b + 1], "Richtig ist " + cd(br.cs) + "; ein Mitschüler prüft nur " + cd(bf.cs) + "."); }
+];
+
+V.grenze[3] = [
+ function () { var k = eins(KT.filter(function (x) { return x.v.typ === "int"; })), g1 = k.st[0][0], g2 = k.st[1][0];
+   var richtig = KETTE([[VG(k.v, "<", g1), [AUS(k.st[0][1])]], [VG(k.v, "<", g2), [AUS(k.st[1][1])]]], [AUS(k.st[2][1])]);
+   var falsch = KETTE([[VG(k.v, "<", g1), [AUS(k.st[0][1])]], [VG(k.v, "<=", g2), [AUS(k.st[1][1])]]], [AUS(k.st[2][1])]);
+   var werte = [g1 - 1, g1, g1 + 1, g2 - 1, g2, g2 + 1];
+   var zeilen = werte.map(function (x, i) { var e = {}; e[k.v.n] = x; return "<tr><td>" + (i + 1) + "</td><td>" + x + "</td><td>" + esc(ausText(laufe([richtig], e).aus)) + "</td></tr>"; }).join("");
+   return { art: "wahl", wahlArt: "code", frage: "Das Programm soll unter " + g1 + " " + cd(k.st[0][1]) + ", unter " + g2 + " " + cd(k.st[1][1]) + " und sonst " + cd(k.st[2][1]) + " ausgeben. Welcher Testfall ist nicht bestanden?",
+     code: dekl(k.v, g1) + "\n" + code([falsch]), tabelle: "<table class=\"tab\"><tr><th>Nr.</th><th>Eingabe</th><th>erwartete Ausgabe</th></tr>" + zeilen + "</table>",
+     wahl: ["1", "2", "3", "4", "5", "6"], loesung: "5", label: "Richtig ist Testfall",
+     weg: liste(["Die zweite Bedingung heißt " + cd("<= " + g2) + " statt " + cd("< " + g2) + ".", "Nur genau auf der Grenze " + g2 + " ergeben beide Verschiedenes: Das Programm gibt " + cd(k.st[1][1]) + " aus, erwartet ist " + cd(k.st[2][1]) + ".", "Die übrigen fünf Testfälle bestehen."]),
+     pruef: { tabelle: { kopf: k.v.typ + " " + k.v.n, werte: werte.map(String), richtig: code([richtig]), programm: code([falsch]), loes: 4 } } }; },
+ function () { var a = z(20, 40), b = a + z(15, 30), v = IV("drehzahl"), mult = 100;
+   a *= mult; b *= mult;
+   var br = UND(VG(v, ">=", a), VG(v, "<=", b)), bf = UND(VG(v, ">=", a), VG(v, "<", b));
+   var werte = [a - 1, a, a + 1, b - 1, b, b + 1];
+   var zeilen = werte.map(function (x, i) { var e = { drehzahl: x }; return "<tr><td>" + (i + 1) + "</td><td>" + x + "</td><td>" + (br.f(e) ? "Normalbetrieb" : "Warnung") + "</td></tr>"; }).join("");
+   var prog = [WENN(bf, [AUS("Normalbetrieb")], [AUS("Warnung")])], richtig = [WENN(br, [AUS("Normalbetrieb")], [AUS("Warnung")])];
+   return { art: "wahl", wahlArt: "code", frage: "Von " + a + " bis " + b + " Umdrehungen je Minute soll das Programm " + cd("Normalbetrieb") + " ausgeben, sonst " + cd("Warnung") + ". Welcher Testfall ist nicht bestanden?",
+     code: dekl(v, a) + "\n" + code(prog), tabelle: "<table class=\"tab\"><tr><th>Nr.</th><th>Eingabe</th><th>erwartete Ausgabe</th></tr>" + zeilen + "</table>",
+     wahl: ["1", "2", "3", "4", "5", "6"], loesung: "5", label: "Richtig ist Testfall",
+     weg: liste(["„Bis " + b + "“ heißt: " + b + " gehört dazu, also " + cd("drehzahl <= " + b) + ".", "Das Programm prüft " + cd("drehzahl < " + b) + ": Bei " + b + " gibt es " + cd("Warnung") + " aus, erwartet ist " + cd("Normalbetrieb") + "."]),
+     pruef: { tabelle: { kopf: "int drehzahl", werte: werte.map(String), richtig: code(richtig), programm: code(prog), loes: 4 } } }; },
+ function () { var n = eins([150, 220, 330, 560, 680, 820]), p = eins([5, 10]), abw = n * p / 100, ug = n - abw;
+   var v = DV("r"), b = VG(v, ">=", ug), r3 = [rund1(ug - 0.1), ug, rund1(ug + 0.1)], w = anWerten(b, v, r3);
+   var falsch = [[rund1(ug - 1), ug, rund1(ug + 1)], [rund1(n - 0.1), n, rund1(n + 0.1)], [rund1(n - abw / 2 - 0.1), rund1(n - abw / 2), rund1(n - abw / 2 + 0.1)]];
+   return { art: "wahl", wahlArt: "code", frage: "Ein Widerstand hat den Nennwert " + n + " Ω und die Toleranz ± " + p + " %. Welche drei Testwerte (in Ω, eine Nachkommastelle) prüfen die untere Grenze?",
+     wahl: mischen([r3].concat(falsch).map(function (l) { return liste3(l, "double"); })), loesung: liste3(r3, "double"), label: "Richtig ist",
+     weg: liste(["Abweichung = Nennwert · " + "<i>p</i>/100" + " = " + n + " Ω · " + p + "/100 = " + zahl(abw) + " Ω", "untere Grenze = Nennwert − Abweichung = " + n + " Ω − " + zahl(abw) + " Ω = " + zahl(ug) + " Ω",
+       "Grenzwerte mit einer Nachkommastelle: " + liste3(r3, "double") + " (in Ω). " + cd(b.cs) + " ergibt " + w.map(bw).join(", ") + "."]),
+     pruef: { grenz: { dekl: "double r", cs: b.cs, werte: r3.map(function (x) { return lit(x, "double"); }), soll: w, grenze: lit(ug, "double"), schritt: 0.1, rechnung: [n, p, ug] } } }; },
+ function () { var t = gt(), s = schritt(t.v.typ), x = t.g, ga = VG(t.v, t.op, t.g), gb = VG(t.v, GEGEN[t.op], t.g), e = {}; e[t.v.n] = x;
+   var richtigIst = ga.f(e) ? t.ja : t.nein, a = ga.f(e) ? t.ja : t.nein, bb = gb.f(e) ? t.ja : t.nein;
+   var progA = [WENN(ga, [AUS(t.ja)], [AUS(t.nein)])], progB = [WENN(gb, [AUS(t.ja)], [AUS(t.nein)])], tausch = ZUF() < 0.5;
+   var cA = code(tausch ? progB : progA), cB = code(tausch ? progA : progB), loes = tausch ? "nur Programm B" : "nur Programm A";
+   return { art: "wahl", wahlArt: "lang", frage: "„" + t.satz + "“ Testfall: Eingabe " + cd(einTxt(x, t.v.typ)) + ". Welches Programm besteht ihn?",
+     code: "// Programm A\n" + cA + "\n// Programm B\n" + cB, wahl: mischen(["nur Programm A", "nur Programm B", "beide", "keines"]), loesung: loes, label: "Richtig ist",
+     weg: liste(["Erwartet ist " + cd(richtigIst) + " (aus dem Aufgabentext).", "Bei " + txt(x, t.v.typ) + " ergibt " + cd(ga.cs) + " " + bw(ga.f(e)) + " und " + cd(gb.cs) + " " + bw(gb.f(e)) + ": Die Programme geben " + cd(a) + " und " + cd(bb) + " aus.",
+       "Genau auf der Grenze entscheidet, ob " + cd(t.op) + " oder " + cd(GEGEN[t.op]) + " richtig ist."]),
+     pruef: { zwei: { kopf: dekl(t.v, x), a: cA, b: cB, erwartet: richtigIst, loes: loes } } }; },
+ function () { var k = eins(KT), g = k.st[1][0], s = schritt(k.v.typ);
+   var br = [ketteAus(k, "ab", false)], kf = KETTE(br[0].zw.map(function (w) { return w[0].cs.indexOf(lit(g, k.v.typ)) > 0 ? [VG(k.v, ">", g), w[1]] : w; }), br[0].sonst);
+   var mitte = function (a, b) { return k.v.typ === "int" ? Math.round((a + b) / 2) : rund1((a + b) / 2); };
+   var kand = [rund1(g - s), g, rund1(g + s), mitte(k.st[0][0], g), mitte(g, k.st[2][0])];
+   var auswahl = kand.map(function (x) { var e = {}; e[k.v.n] = x; return [x, ausText(laufe(br, e).aus), ausText(laufe([kf], e).aus)]; });
+   var unter = auswahl.filter(function (a) { return a[1] !== a[2]; });
+   if (unter.length !== 1) return null;
+   var wahl = mischen(kand).map(function (x) { return einTxt(x, k.v.typ); });
+   return { art: "wahl", wahlArt: "code", frage: "Diese Kette sollte bei " + cd(einTxt(g, k.v.typ)) + " schon " + cd(k.st[2][1]) + " ausgeben. Sie besteht Testfälle mitten in den Bereichen. Welcher Testwert deckt den Fehler auf?",
+     code: dekl(k.v, g) + "\n" + code([kf]), wahl: wahl.slice(0, 4).indexOf(einTxt(g, k.v.typ)) >= 0 ? wahl.slice(0, 4) : [einTxt(g, k.v.typ)].concat(wahl.filter(function (x) { return x !== einTxt(g, k.v.typ); }).slice(0, 3)),
+     loesung: einTxt(g, k.v.typ), label: "Richtig ist",
+     weg: liste(["Die Kette prüft " + cd(k.v.n + " > " + lit(g, k.v.typ)) + "; " + txt(g, k.v.typ) + " gehört damit nicht zu " + cd(k.st[2][1]) + ".", "Nur genau auf der Grenze unterscheiden sich " + cd(">") + " und " + cd(">=") + ": Bei " + txt(g, k.v.typ) + " erscheint " + cd(unter[0][2]) + " statt " + cd(unter[0][1]) + "."]),
+     pruef: { aufdeckenProg: { kopf: k.v.typ + " " + k.v.n, richtig: code(br), falsch: code([kf]), werte: kand.map(function (x) { return lit(x, k.v.typ); }), loes: lit(g, k.v.typ) } } }; }
+];
+
+/* ---------- Übungsart „Verständnisfragen“: Auswahl mit Begründung (Stufe ① und ②), offene Fragen mit Musterlösung (Stufe ③) ----------
+   w[0] ist richtig, die Reihenfolge wird gemischt. pruef: Quellcode, den der Compiler übersetzt (codes: erwartete Fehlercodes, "" = fehlerfrei,
+   "*" = irgendein Fehler) oder ein Lauf mit erwarteter Ausgabe. */
+var VS = {
+ 1: [{ f: "Welchen Datentyp hat das Ergebnis eines Vergleichs wie <code>alter &gt;= 18</code>?", w: ["bool, mit den Werten true oder false", "int", "string", "double"], g: "Ein Vergleich ergibt einen Wahrheitswert, Datentyp <code>bool</code>: <code>true</code> oder <code>false</code>.",
+      pruef: { lauf: "int alter = 20;\nConsole.WriteLine((alter >= 18).GetType().Name);", aus: "Boolean" } },
+     { f: "Mit welchem Operator prüfen Sie, ob zwei Werte gleich sind?", w: ["<code>==</code>", "<code>=</code>", "<code>!=</code>", "<code>&gt;=</code>"], g: "<code>==</code> vergleicht; ein einzelnes <code>=</code> ist die Zuweisung." },
+     { f: "Was schreibt <code>Console.WriteLine(5 &gt; 3);</code> ins Konsolenfenster?", w: ["True", "true", "5 > 3", "1"], g: "Im Quellcode heißen die Werte <code>true</code> und <code>false</code>; das Konsolenfenster schreibt sie groß: True.",
+      pruef: { lauf: "Console.WriteLine(5 > 3);", aus: "True" } },
+     { f: "Eine zweiseitige Verzweigung mit <code>if</code> und <code>else</code>: Wie viele ihrer zwei Anweisungsblöcke laufen?", w: ["genau einer", "beide", "keiner oder einer", "beide, wenn die Bedingung true ergibt"], g: "Ist die Bedingung wahr, läuft der Anweisungsblock hinter <code>if</code>, sonst der hinter <code>else</code>; genau einer der beiden." },
+     { f: "Was gehört ohne geschweifte Klammern zu <code>if (…)</code>?", w: ["genau eine Anweisung, die nächste", "alle eingerückten Zeilen", "alle Zeilen bis zur nächsten Leerzeile", "nichts; ohne Klammern meldet der Compiler einen Fehler"], g: "Ohne Klammern gehört genau eine Anweisung zu <code>if</code>; die Einrückung ist nur Schreibweise." },
+     { f: "Wann ergibt <code>a &amp;&amp; b</code> den Wert true?", w: ["wenn beide Seiten true ergeben", "wenn mindestens eine Seite true ergibt", "wenn genau eine Seite true ergibt", "wenn beide Seiten false ergeben"], g: "<code>&amp;&amp;</code> (und) ergibt true, wenn beide Seiten true ergeben." },
+     { f: "Wann ergibt <code>a || b</code> den Wert true?", w: ["wenn mindestens eine Seite true ergibt", "wenn beide Seiten true ergeben", "wenn genau eine Seite true ergibt", "nie, wenn eine Seite false ist"], g: "<code>||</code> (oder) ergibt true, wenn mindestens eine Seite true ergibt, auch wenn beide true ergeben.",
+      pruef: { lauf: "Console.WriteLine(true || true);", aus: "True" } },
+     { f: "Was macht <code>!</code> vor einem Wahrheitswert?", w: ["Es kehrt ihn um: aus true wird false, aus false wird true.", "Es macht ihn immer false.", "Es prüft, ob zwei Werte ungleich sind.", "Es beendet die Bedingung."], g: "<code>!</code> (nicht) kehrt einen Wahrheitswert um; <code>!=</code> ist dagegen der Vergleich „ungleich“." },
+     { f: "Womit endet in einer Mehrfachauswahl jeder Fall?", w: ["mit <code>break;</code>", "mit <code>default:</code>", "mit <code>else</code>", "mit einer schließenden geschweiften Klammer"], g: "Jeder Fall beginnt mit <code>case</code>, einem festen Wert und einem Doppelpunkt und endet mit <code>break</code>." },
+     { f: "Was läuft in einer Mehrfachauswahl, wenn kein Wert hinter <code>case</code> passt?", w: ["die Anweisungen hinter <code>default</code>", "der erste Fall", "der letzte Fall", "nichts; das Programm bricht ab"], g: "Passt kein Wert, laufen die Anweisungen hinter <code>default</code>; fehlt <code>default</code>, geht es hinter dem <code>switch</code> weiter." },
+     { f: "Wo steht im Struktogramm die Bedingung einer Verzweigung?", w: ["im Dreieck oben", "in einer Raute", "im Strukturblock unter wahr", "rechts neben dem Struktogramm"], g: "Im Struktogramm steht die Bedingung im Dreieck, links die Spalte wahr, rechts falsch. Die Raute gehört zum Programmablaufplan." },
+     { f: "Welche drei Testwerte heißen an der Grenze 18 (ganze Zahlen) Grenzwerte?", w: ["17, 18 und 19", "10, 18 und 30", "18, 19 und 20", "0, 18 und 100"], g: "Grenzwerte liegen knapp unter, genau auf und knapp über der Grenze; knapp heißt bei ganzen Zahlen 1 daneben." },
+     { f: "Woher kommt die erwartete Ausgabe eines Testfalls?", w: ["aus der Aufgabe, vorher von Hand bestimmt", "aus dem Konsolenfenster des eigenen Programms", "aus der Fehlerliste", "vom Debugger"], g: "Die erwartete Ausgabe bestimmen Sie vorher aus der Aufgabe, wie den Handwert; sonst besteht jeder Testfall, auch ein falscher." },
+     { f: "Welche Phase der Programmentwicklung kommt direkt nach „Struktogramm entwerfen“?", w: ["umsetzen", "testen", "dokumentieren", "Aufgabe verstehen"], g: "Aufgabe verstehen, Struktogramm entwerfen, umsetzen, testen, dokumentieren." },
+     { f: "Wann ist ein Testfall bestanden?", w: ["wenn tatsächliche und erwartete Ausgabe übereinstimmen", "wenn das Programm ohne Fehlermeldung startet", "wenn das Programm irgendetwas ausgibt", "wenn der Debugger nicht anhält"], g: "Stimmen tatsächliche und erwartete Ausgabe überein, ist der Testfall bestanden." }],
+ 2: [{ f: "Was meldet der Compiler bei <code>if (anzahl = 5)</code> mit <code>int anzahl</code>?", w: ["CS0029: Der Typ \"int\" kann nicht implizit in \"bool\" konvertiert werden.", "nichts; die Bedingung ergibt true, wenn anzahl 5 ist", "CS1002: ; erwartet.", "nur eine Warnung"], g: "Ein einzelnes <code>=</code> ist die Zuweisung; ihr Ergebnis ist eine Zahl, keine Bedingung. Richtig: <code>anzahl == 5</code>.",
+      pruef: { uebersetzt: ["int anzahl = 3;\nif (anzahl = 5)\n{\n    Console.WriteLine(\"fünf\");\n}"], codes: ["CS0029"] } },
+     { f: "Was meldet der Compiler bei <code>if (1 &lt;= monat &lt;= 12)</code>?", w: ["CS0019: Der <=-Operator kann nicht auf Operanden vom Typ \"bool\" und \"int\" angewendet werden.", "nichts; die Bedingung prüft den Bereich 1 bis 12", "CS0029: int kann nicht in bool konvertiert werden.", "CS1002: ; erwartet."], g: "C# liest <code>(1 &lt;= monat) &lt;= 12</code>: Links steht ein Wahrheitswert, den kann es nicht mit 12 vergleichen. Richtig: <code>monat &gt;= 1 &amp;&amp; monat &lt;= 12</code>.",
+      pruef: { uebersetzt: ["int monat = 3;\nif (1 <= monat <= 12)\n{\n    Console.WriteLine(\"gültig\");\n}"], codes: ["CS0019"] } },
+     { f: "Hinter <code>if (x &gt; 5)</code> steht versehentlich ein Semikolon. Was geschieht?", w: ["Der Compiler warnt nur; der Anweisungsblock darunter läuft immer.", "Der Compiler meldet einen Fehler, das Programm startet nicht.", "Der Anweisungsblock läuft nie.", "Nichts; das Semikolon wird überlesen."], g: "Das Semikolon ist eine leere Anweisung und damit der ganze Zweig von <code>if</code>. Die Warnung heißt CS0642; der Block darunter gehört nicht mehr zu <code>if</code>.",
+      pruef: { warnung: "int x = 3;\nif (x > 5);\n{\n    Console.WriteLine(\"groß\");\n}", code: "CS0642" } },
+     { f: "Was meldet der Compiler bei <code>else (x &lt; 5)</code>?", w: ["CS1002: ; erwartet.", "nichts; else prüft dann x < 5", "CS0019", "nur eine Warnung"], g: "Hinter <code>else</code> steht keine Bedingung. Soll noch eine Bedingung geprüft werden, heißt es <code>else if (x &lt; 5)</code>.",
+      pruef: { uebersetzt: ["int x = 3;\nif (x > 5)\n{\n    Console.WriteLine(\"groß\");\n}\nelse (x < 5)\n{\n    Console.WriteLine(\"klein\");\n}"], codes: ["CS1002"] } },
+     { f: "In einer else-if-Kette ergibt die zweite Bedingung true. Prüft C# die Bedingungen darunter noch?", w: ["Nein; der Anweisungsblock der zweiten läuft, dann geht es hinter der Kette weiter.", "Ja, alle; jede wahre Bedingung gibt etwas aus.", "Nur die letzte.", "Ja, bis eine false ergibt."], g: "C# prüft von oben nach unten und führt den Anweisungsblock der ersten Bedingung aus, die true ergibt; die darunter prüft es nicht mehr." },
+     { f: "Welche Bedingung ergibt nie true?", w: ["<code>x &lt; 10 &amp;&amp; x &gt; 20</code>", "<code>x &lt; 10 || x &gt; 20</code>", "<code>x &gt; 10 &amp;&amp; x &lt; 20</code>", "<code>!(x &lt; 10)</code>"], g: "Keine Zahl ist zugleich kleiner als 10 und größer als 20. „Außerhalb von 10 bis 20“ heißt: kleiner als 10 oder größer als 20." },
+     { f: "Ein Programm soll bei „außerhalb von 40 bis 60“ warnen. Welche Bedingung passt?", w: ["<code>wert &lt; 40 || wert &gt; 60</code>", "<code>wert &lt; 40 &amp;&amp; wert &gt; 60</code>", "<code>wert &gt;= 40 &amp;&amp; wert &lt;= 60</code>", "<code>40 &gt; wert &gt; 60</code>"], g: "Außerhalb heißt: unter der unteren oder über der oberen Grenze, also <code>||</code>." },
+     { f: "Wann ist die Mehrfachauswahl der else-if-Kette vorzuziehen?", w: ["wenn jede Bedingung mit == prüft, ob dieselbe Variable gleich einem festen Wert ist", "wenn Bereiche wie über 30 °C geprüft werden", "wenn zwei Bedingungen mit && verknüpft sind", "immer, sie ist kürzer"], g: "Die Mehrfachauswahl nennt die Variable einmal und jeden Wert einmal; Bereiche und verknüpfte Bedingungen bleiben die else-if-Kette." },
+     { f: "<code>switch (farbe)</code> hat <code>case \"rot\":</code>. Was läuft bei <code>farbe = \"Rot\"</code>?", w: ["default, denn \"Rot\" und \"rot\" sind verschiedene Werte", "der Fall \"rot\"", "kein Fall; der Compiler meldet einen Fehler", "der erste Fall"], g: "Groß- und Kleinbuchstaben sind verschiedene Zeichen; \"Rot\" passt zu keinem Fall.",
+      pruef: { lauf: "string farbe = \"Rot\";\nswitch (farbe)\n{\n    case \"rot\":\n        Console.WriteLine(\"Fall rot\");\n        break;\n    default:\n        Console.WriteLine(\"default\");\n        break;\n}", aus: "default" } },
+     { f: "Eine Kette prüft aufwärts: <code>if (wind &gt; 20) … else if (wind &gt; 50) … else if (wind &gt; 75) …</code>. Was folgt daraus?", w: ["Die Zweige hinter wind > 50 und wind > 75 laufen nie.", "Die Kette arbeitet richtig.", "Der Compiler meldet einen Fehler.", "Jeder Wert über 75 durchläuft alle drei Zweige."], g: "Jeder Wert über 50 ist auch über 20 und landet schon im ersten Zweig. Abwärts gehört die größte Grenze zuerst: <code>wind &gt; 75</code>, dann 50, dann 20." },
+     { f: "Ein Mitschüler testet <code>punkte &gt;= 50</code> nur mit 30 und 80. Was fehlt?", w: ["die Grenzwerte 49, 50 und 51", "nichts; beide Bereiche sind getestet", "ein Test mit 0", "ein Test mit 100"], g: "Werte mitten im Bereich zeigen nicht, ob die Grenze 50 richtig gesetzt ist; <code>&gt;</code> statt <code>&gt;=</code> fiele erst bei 50 auf." },
+     { f: "Welcher Kommentar dokumentiert, statt den Quellcode zu wiederholen?", w: ["<code>// Grenze aus dem Auftrag der Werkstatt: ab 85 dB Gehörschutz.</code>", "<code>// wenn lautstaerke &gt;= 85</code>", "<code>// Ausgabe</code>", "<code>// Variable lautstaerke vom Typ int.</code>"], g: "Ein guter Kommentar sagt, was der Quellcode nicht zeigt, etwa den Grund für eine Grenze." },
+     { f: "Was meldet der Compiler, wenn hinter <code>case</code> eine Variable steht (<code>case grenze:</code>)?", w: ["einen Fehler: Hinter case steht ein konstanter Wert.", "nichts; der Fall gilt für den Wert der Variablen", "eine Warnung", "CS0163"], g: "Hinter <code>case</code> steht ein fester Wert. Der Compiler meldet CS9135 („Es wird ein konstanter Wert vom Typ 'int' erwartet“).",
+      pruef: { uebersetzt: ["int taste = 1;\nint grenze = 2;\nswitch (taste)\n{\n    case grenze:\n        Console.WriteLine(\"zwei\");\n        break;\n}"], codes: ["CS9135"] } },
+     { f: "Welche Zeile setzt „durch 3 teilbar“ um?", w: ["<code>zahl % 3 == 0</code>", "<code>zahl / 3 == 0</code>", "<code>zahl % 3 == 3</code>", "<code>zahl / 3 == 1</code>"], g: "Teilbar heißt: Der Rest der Ganzzahldivision ist 0. <code>zahl / 3</code> ist der Quotient, nicht der Rest.",
+      pruef: { lauf: "int zahl = 27;\nConsole.WriteLine(zahl % 3 == 0);\nConsole.WriteLine(zahl / 3 == 0);", aus: "True\nFalse" } }],
+ 3: [{ offen: true, f: "Erklären Sie, warum in einer else-if-Kette, die abwärts mit <code>&gt;=</code> prüft, die größte Grenze zuerst stehen muss.", m: "C# führt den Anweisungsblock der ersten Bedingung aus, die true ergibt, und prüft die übrigen nicht mehr. Jeder Wert über der größten Grenze liegt auch über den kleineren; stünde eine kleinere Grenze zuerst, finge sie diese Werte ab, und der Zweig der größten Grenze liefe nie." },
+     { offen: true, f: "Begründen Sie, warum der Testwert 30 den Fehler <code>alter &gt; 18</code> statt <code>alter &gt;= 18</code> nicht findet.", m: "Bei 30 ergeben beide Bedingungen true, das Programm antwortet richtig. Die Bedingungen unterscheiden sich nur genau auf der Grenze: Bei 18 ergibt <code>alter &gt;= 18</code> true, <code>alter &gt; 18</code> false. Darum gehört der Grenzwert 18 in die Testtabelle." },
+     { offen: true, f: "Erklären Sie den Unterschied zwischen zwei einzelnen <code>if</code> untereinander und einer else-if-Kette.", m: "Zwei einzelne <code>if</code> prüft C# beide, unabhängig voneinander; es können beide Anweisungsblöcke laufen. In der Kette prüft C# eine Bedingung hinter <code>else if</code> nur, wenn alle darüber false ergaben; es läuft höchstens ein Anweisungsblock." },
+     { offen: true, f: "Begründen Sie, wann Sie eine Mehrfachauswahl und wann eine else-if-Kette wählen.", m: "Prüft jede Bedingung mit <code>==</code>, ob dieselbe Variable gleich einem festen Wert ist, ist die Mehrfachauswahl vorzuziehen: Die Variable steht einmal, jeder Wert einmal, einen doppelten Wert meldet der Compiler. Bereiche (<code>&lt;</code>, <code>&gt;</code>) und verknüpfte Bedingungen kann nur die else-if-Kette prüfen." },
+     { offen: true, f: "Erklären Sie, warum die erwartete Ausgabe eines Testfalls aus der Aufgabe kommt und nicht aus dem eigenen Programm.", m: "Die Ausgabe des eigenen Programms ist die tatsächliche Ausgabe. Nähme man sie auch als erwartete, stimmten beide immer überein, und jeder Testfall wäre bestanden, auch bei einem Fehler. Nur die vorher aus der Aufgabe bestimmte Ausgabe deckt einen Fehler auf." },
+     { offen: true, f: "In einer Kette steht <code>if (r &lt; 446.5) … else if (r &lt;= 493.5) …</code>. Erklären Sie, warum die zweite Bedingung keine untere Grenze braucht.", m: "Die zweite Bedingung prüft C# nur, wenn die erste false ergeben hat. Dann ist <code>r</code> schon mindestens 446,5; die untere Grenze ist geprüft. Am Anfang einer Kette braucht ein Bereich dagegen beide Grenzen." },
+     { offen: true, f: "Erklären Sie, warum <code>!x &lt; 5</code> mit <code>int x</code> nicht übersetzt, <code>!(x &lt; 5)</code> aber schon.", m: "<code>!</code> gilt für den Wert direkt dahinter, hier für <code>x</code>, eine Zahl; eine Zahl kann <code>!</code> nicht umkehren (CS0023). In <code>!(x &lt; 5)</code> steht der Vergleich in Klammern: Er ergibt einen Wahrheitswert, und den kehrt <code>!</code> um.",
+      pruef: { uebersetzt: ["int x = 3;\nbool b = !x < 5;", "int x = 3;\nbool b = !(x < 5);"], codes: ["CS0023", ""] } },
+     { offen: true, f: "Nennen Sie die fünf Phasen der Programmentwicklung und je ein Ergebnis.", m: "Aufgabe verstehen (Eingabe und Testfälle), Struktogramm entwerfen (Struktogramm), umsetzen (Quellcode ohne Fehlermeldung), testen (ausgefüllte Testtabelle), dokumentieren (kommentierter Quellcode)." },
+     { offen: true, f: "Ein Programm besteht alle Testfälle. Begründen Sie, warum es trotzdem einen Fehler haben kann.", m: "Testfälle prüfen nur die gewählten Eingaben. Fehlt etwa ein Grenzwert oder eine Regel in der Testtabelle, bleibt ein Fehler an dieser Stelle unentdeckt. Darum braucht jede Grenze ihre drei Grenzwerte und jede Regel mindestens einen Testfall." },
+     { offen: true, f: "Erklären Sie, wie ein Struktogramm eine else-if-Kette mit drei Bedingungen darstellt.", m: "Jede Bedingung steht in einem Dreieck. Die zweite Verzweigung steht im Strukturblock unter falsch der ersten, die dritte unter falsch der zweiten. Die letzte Spalte falsch enthält, was hinter <code>else</code> steht." },
+     { f: "Welche Zeile ist für „Eintritt frei unter 6 Jahren oder ab 65 Jahren“ richtig?", w: ["<code>if (alter &lt; 6 || alter &gt;= 65)</code>", "<code>if (alter &lt; 6 &amp;&amp; alter &gt;= 65)</code>", "<code>if (alter &lt;= 6 || alter &gt; 65)</code>", "<code>if (6 &gt; alter &gt;= 65)</code>"], g: "„Unter 6“ heißt <code>&lt; 6</code>, „ab 65“ heißt <code>&gt;= 65</code>; eine Person ist nie beides zugleich, darum <code>||</code>.",
+      pruef: { lauf: "int alter = 6;\nConsole.WriteLine(alter < 6 || alter >= 65);\nalter = 65;\nConsole.WriteLine(alter < 6 || alter >= 65);\nalter = 3;\nConsole.WriteLine(alter < 6 && alter >= 65);", aus: "False\nTrue\nFalse" } },
+     { f: "Welche Bedingung ergibt dasselbe wie <code>!(x &gt;= 10)</code>?", w: ["<code>x &lt; 10</code>", "<code>x &lt;= 10</code>", "<code>x &gt; 10</code>", "<code>!x &gt;= 10</code>"], g: "Das Gegenteil von „mindestens 10“ ist „kleiner als 10“. <code>!x &gt;= 10</code> übersetzt mit <code>int x</code> nicht.",
+      pruef: { lauf: "int x = 10;\nConsole.WriteLine(!(x >= 10) == (x < 10));\nx = 9;\nConsole.WriteLine(!(x >= 10) == (x < 10));\nx = 10;\nConsole.WriteLine(!(x >= 10) == (x <= 10));", aus: "True\nTrue\nFalse" } },
+     { f: "Welche Bedingung ergibt dasselbe wie <code>!(x &gt; 5 &amp;&amp; x &lt; 10)</code>?", w: ["<code>x &lt;= 5 || x &gt;= 10</code>", "<code>x &lt;= 5 &amp;&amp; x &gt;= 10</code>", "<code>x &lt; 5 || x &gt; 10</code>", "<code>!x &gt; 5 &amp;&amp; !x &lt; 10</code>"], g: "„Nicht zwischen 5 und 10 (ohne die Grenzen)“ heißt: höchstens 5 oder mindestens 10. Aus <code>&amp;&amp;</code> wird beim Umkehren <code>||</code>, aus <code>&gt;</code> wird <code>&lt;=</code>.",
+      pruef: { lauf: "bool alle = true;\nfor (int x = 0; x <= 15; x++)\n{\n    if (!(x > 5 && x < 10) != (x <= 5 || x >= 10)) alle = false;\n}\nConsole.WriteLine(alle);\nint y = 5;\nConsole.WriteLine(!(y > 5 && y < 10) == (y < 5 || y > 10));", aus: "True\nFalse" } },
+     { f: "Ein Programm soll bei 16 Jahren schon „Einlass“ ausgeben. Welche Bedingung ist falsch?", w: ["<code>alter &gt; 16</code>", "<code>alter &gt;= 16</code>", "<code>alter &gt; 15</code>", "<code>!(alter &lt; 16)</code>"], g: "Mit ganzen Jahren sind <code>&gt;= 16</code>, <code>&gt; 15</code> und <code>!(alter &lt; 16)</code> gleich; <code>&gt; 16</code> lässt 16 aus.",
+      pruef: { lauf: "int alter = 16;\nConsole.WriteLine(alter > 16);\nConsole.WriteLine(alter >= 16);\nConsole.WriteLine(alter > 15);\nConsole.WriteLine(!(alter < 16));", aus: "False\nTrue\nTrue\nTrue" } }]
+};
+[1, 2, 3].forEach(function (st) {
+ V.verstaendnis[st] = VS[st].map(function (b) {
+  if (b.offen) return function () { return { art: "offen", frage: b.f, muster: b.m, loesung: "", weg: b.m, pruef: b.pruef || null }; };
+  return function () { return { art: "wahl", wahlArt: "lang", frage: b.f, wahl: mischen(b.w), loesung: b.w[0], label: "Richtig ist", weg: b.g, pruef: b.pruef || null }; };
+ });
+});
+
+/* ---------- Ablauf ---------- */
+var MODI = ["bedingung", "zweig", "stg", "fall", "grenze", "verstaendnis"];
+var karte = document.getElementById("karte");
+function erzeuge(mo, st, i) {
+ for (var k = 0; k < 200; k++) {
+  var a = V[mo][st][i]();
+  if (!a) continue;
+  a.vorlage = i; a.modus = mo;
+  return a;
+ }
+ throw new Error("Vorlage " + mo + " " + st + " " + i + " liefert nichts");
+}
+/* Zeichnung an die Breite anpassen: höchstens 1,35-fach (Tafel 1,9-fach), mindestens 0,9-fach; ist sie dann breiter als die Karte,
+   lässt sich der Rahmen waagrecht wischen (die Seite selbst bleibt schmal) */
+function passeBild() {
+ karte.querySelectorAll(".bild svg").forEach(function (s) {
+  var nat = parseFloat(s.getAttribute("data-breite")), box = s.parentNode.clientWidth;
+  var maxi = window.innerWidth >= 1500 ? 1.9 : 1.35, f = Math.max(0.9, Math.min(maxi, box / nat));
+  s.style.width = (nat * f).toFixed(0) + "px"; s.style.height = "auto";
+  var h = s.parentNode.nextElementSibling, breiter = nat * f > box + 1;
+  if (h && h.classList.contains("wischen")) h.style.display = breiter ? "block" : "none";
+ });
+ passeCode();
+}
+/* Quellcode so weit verkleinern (bis 11 px), dass die längste Zeile in den Kasten passt; erst darunter bricht eine Zeile um
+   (Bedientest Lauf 4: auf dem Handy brach eine Ausgabe mitten im Text um, „Emp fang“). */
+function passeCode() {
+ var eltern = [];
+ karte.querySelectorAll(".zl").forEach(function (z) { if (eltern.indexOf(z.parentNode) < 0) eltern.push(z.parentNode); });
+ eltern.forEach(function (el) {
+  el.style.fontSize = "";
+  var cs = getComputedStyle(el), basis = parseFloat(cs.fontSize);
+  var breite = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), lang = 0;
+  el.querySelectorAll(".zl").forEach(function (z) { lang = Math.max(lang, parseFloat(z.style.paddingLeft) - 2 + z.textContent.length); });
+  var probe = document.createElement("span");
+  probe.textContent = "0000000000"; probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;font:inherit;padding:0";
+  el.appendChild(probe); var zw = probe.getBoundingClientRect().width / 10; el.removeChild(probe);
+  if (breite > 0 && zw > 0 && lang * zw > breite) el.style.fontSize = Math.max(11, Math.floor(basis * breite / (lang * zw) * 10) / 10) + "px";
+ });
+}
+/* Quellcode zeilenweise: Einzug als Abstand, damit eine umbrechende Zeile eingerückt weitergeht */
+function codeHtml(s) {
+ return String(s).split("\n").map(function (z) { var m = z.match(/^ */)[0].length;
+  return '<span class="zl" style="padding-left:' + (m + 2) + 'ch">' + (esc(z.slice(m)) || "&nbsp;") + "</span>"; }).join("");
+}
+function knopfText(w) {
+ if (aufgabe.wahlArt === "lang") return w;
+ if (aufgabe.wahlArt === "quell") return codeHtml(w);
+ return esc(w);
+}
+function neueAufgabe() {
+ if (!beutel.length) {
+  if (modus === "gemischt") {
+   beutel = [];
+   MODI.forEach(function (mo) { V[mo][stufe].forEach(function (_, i) { beutel.push([mo, i]); }); });
+   beutel = mischen(beutel);
+  } else beutel = mischen(V[modus][stufe].map(function (_, i) { return [modus, i]; }));
+ }
+ var x = beutel.pop();
+ aufgabe = erzeuge(x[0], stufe, x[1]);
+ nr++; beantwortet = false;
+ var h = '<div class="kopf"><span>Aufgabe ' + nr + " von 10</span><span>richtig: " + richtig + " von " + (nr - 1) + "</span></div>";
+ h += '<p class="frage">' + aufgabe.frage + "</p>";
+ if (aufgabe.code) h += '<pre class="code">' + codeHtml(aufgabe.code) + "</pre>";
+ if (aufgabe.tabelle) h += aufgabe.tabelle;
+ if (aufgabe.bild) h += '<div class="bild">' + aufgabe.bild + '</div><p class="hinweis wischen">Die Zeichnung ist breiter als der Bildschirm: Wischen Sie sie zur Seite oder halten Sie das Handy quer.</p>';
+ if (aufgabe.art === "wahl") {
+  var kl = { code: "", konsole: " ausgabe", lang: " lang", quell: " quell" }[aufgabe.wahlArt || "code"];
+  h += '<div class="wahl' + kl + '">' + aufgabe.wahl.map(function (w, i) { return '<button type="button" data-i="' + i + '">' + knopfText(w) + "</button>"; }).join("") + "</div>";
+ } else {
+  h += '<div class="eingabe"><textarea id="antwort" aria-label="Ihre Antwort" placeholder="Ihre Antwort in ein bis drei Sätzen"></textarea></div>' +
+       '<div class="leiste"><button type="button" class="haupt" id="muster">Musterlösung zeigen</button></div>';
+ }
+ h += '<div id="rueck" class="rueck"></div><div class="leiste" id="selbst"></div><div class="leiste"><button type="button" id="weiter" disabled>Nächste Aufgabe</button></div>';
+ karte.innerHTML = h;
+ passeBild();
+ karte.querySelectorAll("[data-i]").forEach(function (b) { b.addEventListener("click", function () { pruefen(aufgabe.wahl[+b.getAttribute("data-i")]); }); });
+ var m = document.getElementById("muster");
+ if (m) m.addEventListener("click", musterZeigen);
+ document.getElementById("weiter").addEventListener("click", weiter);
+}
+function zeigeLoesung(l) {
+ if (aufgabe.wahlArt === "lang") return "<b>" + l + "</b>";
+ if (aufgabe.wahlArt === "quell") return '<pre class="code">' + codeHtml(l) + "</pre>";
+ if (aufgabe.wahlArt === "konsole") return '<span class="konsole">' + esc(l) + "</span>";
+ return "<code>" + esc(l) + "</code>";
+}
+function nachAntwort() {
+ if (aufgabe.bildNach) { var b = karte.querySelector(".bild"); if (b) b.innerHTML = aufgabe.bildNach; }
+ passeBild();
+ var w = document.getElementById("weiter"); w.disabled = false;
+ if (nr >= 10) w.textContent = "Ergebnis der Runde";
+ w.focus({ preventScroll: true });
+}
+function pruefen(antwort) {
+ if (beantwortet) return;
+ beantwortet = true;
+ var ok = antwort === aufgabe.loesung;
+ if (ok) richtig++;
+ var r = document.getElementById("rueck");
+ r.className = "rueck " + (ok ? "richtig" : "falsch");
+ r.innerHTML = '<div class="titel">' + (ok ? "Richtig." : "Nicht richtig.") + "</div>" +
+   (ok || aufgabe.weg.indexOf(aufgabe.label + ":") >= 0 ? "" : "<div>" + aufgabe.label + ": " + zeigeLoesung(aufgabe.loesung) + "</div>") + "<div>" + aufgabe.weg + "</div>";
+ karte.querySelectorAll("[data-i]").forEach(function (b) {
+  b.disabled = true;
+  var w = aufgabe.wahl[+b.getAttribute("data-i")];
+  if (w === aufgabe.loesung) b.classList.add("loes"); else if (w === antwort) b.classList.add("falschwahl");
+ });
+ nachAntwort();
+}
+/* Offene Frage: erst die eigene Antwort, dann die Musterlösung, dann die eigene Einschätzung (zählt für das Rundenergebnis) */
+function musterZeigen() {
+ if (beantwortet) return;
+ beantwortet = true;
+ document.getElementById("muster").disabled = true;
+ var r = document.getElementById("rueck");
+ r.className = "rueck muster";
+ r.innerHTML = '<div class="titel">Musterlösung</div><div>' + aufgabe.muster + '</div><div class="hinweis">Vergleichen Sie: Trifft Ihre Antwort den Kern? Gewertet wird der Grund, nicht der Wortlaut.</div>';
+ var s = document.getElementById("selbst");
+ s.innerHTML = '<button type="button" id="selbstJa">Trifft den Kern</button><button type="button" id="selbstNein">Noch nicht</button>';
+ function einschaetzen(ja) {
+  if (ja) richtig++;
+  document.getElementById("selbstJa").disabled = true; document.getElementById("selbstNein").disabled = true;
+  (ja ? document.getElementById("selbstJa") : document.getElementById("selbstNein")).classList.add("an");
+  nachAntwort();
+ }
+ document.getElementById("selbstJa").addEventListener("click", function () { einschaetzen(true); });
+ document.getElementById("selbstNein").addEventListener("click", function () { einschaetzen(false); });
+}
+function weiter() {
+ if (nr >= 10) {
+  karte.innerHTML = '<p class="frage">Runde beendet: ' + richtig + " von 10 richtig.</p>" +
+   "<p>" + (richtig >= 9 ? (stufe < 3 ? "Sicher. Versuchen Sie die nächste Stufe." : "Sicher. Üben Sie auch die anderen Übungsarten auf Stufe ③.") : richtig >= 6 ? "Fast sicher. Noch eine Runde auf dieser Stufe." : "Gehen Sie die Lösungswege dieser Runde noch einmal durch und üben Sie diese Stufe weiter.") + "</p>";
+  return;
+ }
+ neueAufgabe();
+}
+function start() {
+ nr = 0; richtig = 0; beutel = [];
+ if (!modus) { karte.innerHTML = '<p class="hinweis">Noch keine Aufgabe: Wählen Sie oben eine Übungsart.</p>'; return; }
+ neueAufgabe();
+ // am Handy liegt die Aufgabe unter den Knöpfen: hinrollen (ohne Bewegung, wenn reduzierte Bewegung gewünscht ist)
+ var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if (karte.scrollIntoView) karte.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+}
+document.querySelectorAll("[data-modus]").forEach(function (b) {
+ b.addEventListener("click", function () {
+  modus = b.getAttribute("data-modus");
+  document.querySelectorAll("[data-modus]").forEach(function (x) { x.classList.toggle("an", x === b); });
+  start();
+ });
+});
+document.querySelectorAll("[data-stufe]").forEach(function (b) {
+ b.addEventListener("click", function () {
+  stufe = parseInt(b.getAttribute("data-stufe"), 10);
+  document.querySelectorAll("[data-stufe]").forEach(function (x) { x.classList.toggle("an", x === b); });
+  start();
+ });
+});
+document.getElementById("neu").addEventListener("click", start);
+window.addEventListener("resize", passeBild);
+
+/* Prüfhilfe (nicht sichtbar für Schüler): ?export=N legt je Übungsart, Stufe und Vorlage N Aufgaben als JSON ab, damit jede
+   erwartete Ausgabe am Compiler nachgeprüft werden kann (Bauform Block 10). */
+(function () {
+ var m = /[?&]export=(\d+)/.exec(location.search);
+ if (!m) return;
+ var n = parseInt(m[1], 10), aus = [];
+ MODI.forEach(function (mo) {
+  [1, 2, 3].forEach(function (st) {
+   V[mo][st].forEach(function (_, i) {
+    var k = mo === "verstaendnis" ? 1 : n;
+    for (var j = 0; j < k; j++) {
+     var a = erzeuge(mo, st, i);
+     aus.push({ modus: mo, stufe: st, vorlage: i, art: a.art, wahlArt: a.wahlArt || "", frage: a.frage, code: a.code || "", wahl: a.wahl || null,
+       loesung: a.loesung, pruef: a.pruef || null, weg: a.weg, bild: a.bild || "", bildNach: a.bildNach || "", tabelle: a.tabelle || "" });
+    }
+   });
+  });
+ });
+ var p = document.createElement("pre"); p.id = "export"; p.textContent = JSON.stringify(aus); document.body.appendChild(p);
+})();
+</script>
+</body></html>
