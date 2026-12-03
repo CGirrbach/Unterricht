@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- Block EG1-B27 · Messplatz Vorwiderstand (Neubau 03.12.2026, Aufgabe IN der Stunde, Muster B07) -->
+<!-- Ziel-Erkenntnis (die Schüler finden sie selbst, die Seite nennt sie nicht):
+     (1) Der Stellwiderstand wird so eingestellt, dass der Strommesser den Bemessungsstrom der Lampe zeigt; dann liegt an
+         der Lampe ihre Bemessungsspannung, und der Stellwiderstand nimmt die Spannungsdifferenz auf: U1 + U2 = U.
+     (2) Spannung am Stellwiderstand geteilt durch den Strom ergibt genau den Wert, den der Widerstandsmesser zeigt:
+         RV = U1 / I = (U − U2) / I.
+     (3) Grenzfall: Ist der Vorwiderstand zu klein (bis 0 Ω), ist der Strom zu groß, die Lampe wird überlastet.
+     Versuch nach Europa Fachkunde S. 51, Bild 1: Lampe 12 V, 0,1 A in Reihe mit einem verstellbaren Widerstand an 24 V,
+     höchster Widerstandswert vor dem Einschalten; Strommesser auf 0,1 A, Spannung an der Lampe messen. Zweite Lampe
+     6 V, 0,3 A (eigene Werte). Zusätzlich ein Spannungsmesser am Stellwiderstand. Widerstandsmessung nur spannungsfrei
+     und aufgetrennt (Fachkunde S. 178): Netzgerät aus, Stellwiderstand abklemmen.
+     Rechenmodell: Lampe als fester Widerstand RL = UN / IN (120 Ω, 20 Ω), Reihenschaltung R = RV + RL (Tabellenbuch
+     S. 38, Formel 4), I = U / R (Tabellenbuch S. 30, Formel 8), U1 = RV · I, U2 = RL · I.
+     Stellwiderstand 0 Ω bis 200 Ω in Schritten von 1 Ω; sein Wert ist nur am Widerstandsmesser zu sehen.
+     Anzeigen: Strom in mA mit einer Nachkommastelle (ab 1 A in A mit drei), Spannungen in V mit zwei Nachkommastellen,
+     Widerstand ganzzahlig. Bei 120 Ω (Lampe 1) und 60 Ω (Lampe 2) sind alle Werte exakt: 100,0 mA, 12,00 V, 12,00 V;
+     300,0 mA, 18,00 V, 6,00 V. Ein Ohm daneben ändert die Stromanzeige sichtbar (119 Ω: 100,4 mA; 121 Ω: 99,6 mA;
+     59 Ω: 303,8 mA; 61 Ω: 296,3 mA).
+     Startstellung neutral: keine Lampe, Netzgerät aus, Stellwiderstand auf dem höchsten Wert 200 Ω. -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messplatz Vorwiderstand (Block 27)</title>
+<script type="application/json" id="sim-meta">{"startwerte":{"Lampe":null,"Netzgeraet":"aus","RV":200},"loesungswerte":{"Lampe 12 V, 0,1 A":{"RV":120,"I":"100,0 mA","U1":"12,00 V","U2":"12,00 V"},"Lampe 6 V, 0,3 A":{"RV":60,"I":"300,0 mA","U1":"18,00 V","U2":"6,00 V"}}}</script>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ :root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--hell:#F4F6F8;--linie:#9AA5AE;--grau:#5A666F;--gruen:#2F7D62;--rot:#B23A33;--blau:#2557A3}
+ html,body{margin:0;padding:0}
+ body{font-family:'Noto Sans',system-ui,Arial,sans-serif;color:var(--ink);background:#eef2f5;font-size:16px;line-height:1.45;padding:14px 10px 40px}
+ .wrap{max-width:1000px;margin:0 auto;background:#fff;border:1px solid var(--linie);padding:16px 18px 22px}
+ .kopf{border-top:4px solid var(--kupfer);border-bottom:1px solid var(--ink);padding:8px 0;margin-bottom:12px}
+ .kopf .reihe{font-size:12px;letter-spacing:.06em;color:var(--kupfer);font-weight:700}
+ .kopf h1{font-size:22px;margin:3px 0 0}
+ .anleitung{background:var(--kupferhell);border:1.2px solid var(--ink);padding:9px 12px;font-size:15px;margin-bottom:12px}
+ .buehne{display:grid;grid-template-columns:1fr;gap:12px}
+ @media(min-width:760px){.buehne{grid-template-columns:1.25fr 1fr}}
+ canvas{width:100%;height:auto;display:block;border:1px solid var(--linie);background:#fff;touch-action:manipulation}
+ .anzeigen{display:grid;grid-template-columns:1fr;gap:8px}
+ .anz{border:1.4px solid var(--ink);padding:7px 12px;background:var(--hell)}
+ .anz .name{font-size:14px;font-weight:700;color:var(--grau)}
+ .anz .wert{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+ .anz.ohm .wert{color:var(--kupfer)}
+ .anz.ohm .wert.aus{font-size:15px;font-weight:400;color:var(--grau)}
+ .warnung{min-height:1.5em;font-weight:700;color:var(--rot);font-size:15px}
+ .warnung.hinweis{color:var(--grau);font-weight:400}
+ .wahl{margin:12px 0 4px}
+ .wahl .titel{font-size:14px;font-weight:700;margin:10px 0 4px}
+ .knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ button{font:inherit;font-size:15px;min-height:46px;padding:8px 14px;border:1.4px solid var(--kupfer);background:#fff;color:var(--kupfer);cursor:pointer}
+ button.an{background:var(--kupfer);color:#fff}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ button.pm{min-width:58px;font-weight:700;padding:4px 8px}
+ .regler{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .regler input[type=range]{flex:1 1 200px;height:46px;accent-color:var(--kupfer);cursor:pointer}
+ .regler .ende{font-size:13px;color:var(--grau)}
+ .mitlesen{display:none;margin-top:8px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+ @media(max-width:759px){.mitlesen{display:block}}
+ .fz{font-family:Cambria,Caladea,Georgia,serif;font-style:italic}
+ @media(max-width:420px){.anz .wert{font-size:24px} button{font-size:14px;padding:6px 10px} button.pm{min-width:52px}}
+ @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="kopf"><div class="reihe">E1EG · Lernfeld 1 · Block 27</div><h1>Messplatz Vorwiderstand</h1></div>
+ <div class="anleitung"><b>So messen Sie:</b> Lampe wählen, Netzgerät einschalten, den Stellwiderstand verstellen und die Messgeräte ablesen. Den Widerstand messen Sie nur bei ausgeschaltetem Netzgerät am abgeklemmten Stellwiderstand.</div>
+
+ <div class="buehne">
+  <canvas id="c" width="560" height="370" data-quelle="Versuch nach Europa Fachkunde S. 51, Bild 1 (Vorwiderstand): Netzgerät, Strommesser, verstellbarer Widerstand RV und Lampe E1 in Reihe, Spannungsmesser an der Lampe; dazu ein Spannungsmesser am Stellwiderstand"
+   aria-label="Ein Netzgerät speist über einen Strommesser einen Stellwiderstand und eine Lampe in Reihe. Ein Spannungsmesser liegt am Stellwiderstand, ein zweiter an der Lampe."></canvas>
+  <div class="anzeigen">
+   <div class="anz"><div class="name">Strommesser <span class="fz">I</span></div><div class="wert" id="aI">0,0 mA</div></div>
+   <div class="anz"><div class="name">Spannungsmesser am Stellwiderstand <span class="fz">U</span><sub>1</sub></div><div class="wert" id="aU1">0,00 V</div></div>
+   <div class="anz"><div class="name">Spannungsmesser an der Lampe <span class="fz">U</span><sub>2</sub></div><div class="wert" id="aU2">0,00 V</div></div>
+   <div class="anz ohm"><div class="name">Widerstandsmesser am Stellwiderstand <span class="fz">R</span><sub>V</sub></div><div class="wert aus" id="aR">Netzgerät ausschalten, Stellwiderstand abklemmen.</div></div>
+   <div class="warnung hinweis" id="aW" aria-live="polite"></div>
+  </div>
+ </div>
+
+ <div class="wahl">
+  <div class="titel">1. Lampe</div>
+  <div class="knoepfe" id="lampen"></div>
+  <div class="titel">2. Netzgerät 24 V</div>
+  <div class="knoepfe"><button id="bNetz" type="button" disabled>Netzgerät einschalten</button></div>
+  <div class="titel">3. Stellwiderstand</div>
+  <div class="regler">
+   <span class="ende">kleiner</span>
+   <input id="rR" type="range" min="0" max="200" step="1" value="200" aria-label="Stellwiderstand verstellen">
+   <span class="ende">größer</span>
+  </div>
+  <div class="knoepfe">
+   <button class="pm" id="bM10" type="button" aria-label="Stellwiderstand 10 Ohm kleiner">−10</button>
+   <button class="pm" id="bM1" type="button" aria-label="Stellwiderstand 1 Ohm kleiner">−1</button>
+   <button class="pm" id="bP1" type="button" aria-label="Stellwiderstand 1 Ohm größer">+1</button>
+   <button class="pm" id="bP10" type="button" aria-label="Stellwiderstand 10 Ohm größer">+10</button>
+  </div>
+  <div class="mitlesen" id="mI" aria-hidden="true"></div>
+  <div class="titel">4. Widerstand messen</div>
+  <div class="knoepfe"><button id="bAb" type="button" disabled>Stellwiderstand abklemmen und messen</button><button id="bReset" type="button">Zurücksetzen</button></div>
+ </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var U0=24, RMAX=200;
+var LAMPEN=[{name:"Lampe 12 V, 0,1 A",UN:12,IN:0.1},{name:"Lampe 6 V, 0,3 A",UN:6,IN:0.3}];
+var START={l:null,ein:false,R:RMAX,ab:false};
+var z={l:START.l,ein:START.ein,R:START.R,ab:START.ab};
+var $=function(id){return document.getElementById(id);};
+
+function komma(s){return s.replace(".",",");}
+function fest(x,n){return komma((Math.round(x*Math.pow(10,n)+1e-9)/Math.pow(10,n)).toFixed(n));}
+function strom(I){return I<1 ? fest(I*1000,1)+" mA" : fest(I,3)+" A";}
+function spannung(U){return fest(U,2)+" V";}
+function werte(){
+  var L=z.l===null?null:LAMPEN[z.l];
+  if(!L||!z.ein) return {L:L,I:0,U1:0,U2:0,ueber:false,P:0};
+  var RL=L.UN/L.IN, I=U0/(z.R+RL);
+  return {L:L,I:I,U1:z.R*I,U2:RL*I,ueber:I>L.IN*1.05,P:RL*I*I,PN:L.UN*L.IN};
+}
+function knoepfe(){
+  LAMPEN.forEach(function(L,i){
+    var b=document.createElement("button"); b.type="button"; b.textContent=L.name;
+    b.onclick=function(){ z.l=i; z.ein=false; z.R=RMAX; z.ab=false; auffrischen(); };
+    $("lampen").appendChild(b);
+  });
+}
+function setzeR(R){ z.R=Math.max(0,Math.min(RMAX,Math.round(R))); auffrischen(); }
+function auffrischen(){
+  Array.prototype.forEach.call($("lampen").children,function(b,i){b.classList.toggle("an",z.l===i);});
+  var v=werte();
+  $("rR").value=z.R;
+  $("bNetz").disabled=z.l===null;
+  $("bNetz").textContent=z.ein?"Netzgerät ausschalten":"Netzgerät einschalten";
+  $("bNetz").classList.toggle("an",z.ein);
+  $("bAb").disabled=z.ein||z.ab||z.l===null;
+  $("mI").textContent="Strommesser: "+strom(v.I)+(v.ueber?"  (Lampe überlastet)":"");
+  $("aI").textContent=strom(v.I); $("aU1").textContent=spannung(v.U1); $("aU2").textContent=spannung(v.U2);
+  var aR=$("aR");
+  if(z.ab){ aR.textContent=z.R+" Ω"; aR.classList.remove("aus"); }
+  else { aR.textContent="Netzgerät ausschalten, Stellwiderstand abklemmen."; aR.classList.add("aus"); }
+  var w=$("aW");
+  if(z.l===null){ w.textContent="Wählen Sie eine Lampe."; w.classList.add("hinweis"); }
+  else if(v.ueber){ w.textContent="Lampe überlastet: Der Strom ist zu groß."; w.classList.remove("hinweis"); }
+  else if(z.ab){ w.textContent="Stellwiderstand abgeklemmt. Zum Weitermessen das Netzgerät einschalten."; w.classList.add("hinweis"); }
+  else if(!z.ein){ w.textContent="Netzgerät ist ausgeschaltet."; w.classList.add("hinweis"); }
+  else { w.textContent=""; w.classList.add("hinweis"); }
+  zeichne(v);
+}
+
+// ---------- Schaltung (nach Fachkunde S. 51, Bild 1) ----------
+var c=$("c"), g=c.getContext("2d");
+var INK="#1A2530", BLAU="#2557A3", ROT="#B23A33";
+function messer(x,y,zeichen){
+  g.lineWidth=3; g.strokeStyle=INK; g.fillStyle="#fff";
+  g.beginPath(); g.arc(x,y,23,0,6.283); g.fill(); g.stroke();
+  g.fillStyle=INK; g.font="bold 24px 'Noto Sans',sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(zeichen,x,y+1);
+  g.textBaseline="alphabetic";
+}
+function formelzeichen(t,index,x,y,farbe){   // kursives Formelzeichen mit aufrechtem Index
+  g.fillStyle=farbe; g.textAlign="left";
+  g.font="italic 24px Cambria, Caladea, Georgia, serif"; g.fillText(t,x,y);
+  var w=g.measureText(t).width;
+  g.font="20px 'Noto Sans',sans-serif"; g.fillText(index,x+w+1,y+8);
+}
+function punkt(x,y){ g.fillStyle=INK; g.beginPath(); g.arc(x,y,5,0,6.283); g.fill(); }
+function pfeil(x,y0,y1){
+  g.strokeStyle=BLAU; g.fillStyle=BLAU; g.lineWidth=2.5;
+  g.beginPath(); g.moveTo(x,y0); g.lineTo(x,y1-10); g.stroke();
+  g.beginPath(); g.moveTo(x-7,y1-12); g.lineTo(x+7,y1-12); g.lineTo(x,y1); g.closePath(); g.fill();
+}
+function zeichne(v){
+  var W=c.width,H=c.height; g.clearRect(0,0,W,H);
+  g.lineWidth=3; g.strokeStyle=INK; g.lineCap="round";
+  // Netzgerät: Anschlüsse rechts, Leitungen waagerecht heraus
+  g.fillStyle="#F4F6F8"; g.fillRect(22,95,88,200); g.strokeRect(22,95,88,200);
+  g.fillStyle=INK; g.font="bold 26px 'Noto Sans',sans-serif"; g.textAlign="center";
+  g.fillText("+",92,126); g.fillText("−",92,282);
+  g.font="22px 'Noto Sans',sans-serif"; g.save(); g.translate(56,195); g.rotate(-Math.PI/2); g.fillText("Netzgerät",0,0); g.restore();
+  g.font="bold 22px 'Noto Sans',sans-serif"; g.fillText(z.ein?"24 V":"aus",66,326);
+  // Leitungen
+  var xR=400, yo=60, yu=345, xV1=490, xV2=300;
+  var abgeklemmt=z.ab;
+  g.strokeStyle=INK; g.lineWidth=3; g.beginPath();
+  g.moveTo(110,118); g.lineTo(140,118); g.lineTo(140,yo); g.lineTo(xR,yo); g.lineTo(xR,abgeklemmt?96:110);
+  g.moveTo(xR,190); g.lineTo(xR,250);            // Stellwiderstand unten bis zur Lampe
+  g.moveTo(xR,294); g.lineTo(xR,yu); g.lineTo(140,yu); g.lineTo(140,272); g.lineTo(110,272);
+  // Spannungsmesser am Stellwiderstand (rechts)
+  g.moveTo(xR,110); g.lineTo(xV1,110); g.lineTo(xV1,127);
+  g.moveTo(xV1,173); g.lineTo(xV1,215); g.lineTo(xR,215);
+  // Spannungsmesser an der Lampe (links)
+  g.moveTo(xR,232); g.lineTo(xV2,232); g.lineTo(xV2,249);
+  g.moveTo(xV2,295); g.lineTo(xV2,320); g.lineTo(xR,320);
+  g.stroke();
+  // Stellwiderstand RV: Rechteck mit Pfeil
+  g.fillStyle="#fff"; g.fillRect(xR-13,110,26,80); g.strokeRect(xR-13,110,26,80);
+  g.beginPath(); g.moveTo(xR-28,182); g.lineTo(xR+24,118); g.stroke();
+  g.beginPath(); g.moveTo(xR+30,111); g.lineTo(xR+13,119); g.lineTo(xR+22,128); g.closePath(); g.fillStyle=INK; g.fill();
+  formelzeichen("R","V",xR-62,158,INK);
+  if(abgeklemmt){ g.fillStyle=ROT; g.font="bold 21px 'Noto Sans',sans-serif"; g.textAlign="left"; g.fillText("abgeklemmt",xR+16,92); }
+  // Lampe E1
+  var L=v.L, anteil=L&&z.ein?Math.min(1,v.P/v.PN):0;
+  g.fillStyle=v.ueber?"#F2B8B2":(anteil>0?"rgba(255,205,40,"+(0.15+0.85*anteil).toFixed(3)+")":"#fff");
+  g.beginPath(); g.arc(xR,272,22,0,6.283); g.fill(); g.strokeStyle=v.ueber?ROT:INK; g.stroke();
+  g.beginPath(); g.moveTo(xR-15.5,256.5); g.lineTo(xR+15.5,287.5); g.moveTo(xR+15.5,256.5); g.lineTo(xR-15.5,287.5); g.stroke();
+  g.strokeStyle=INK;
+  g.fillStyle=INK; g.font="22px 'Noto Sans',sans-serif"; g.textAlign="left"; g.fillText("E1",xR+30,280);
+  // Messgeräte
+  messer(250,yo,"A"); messer(xV1,150,"V"); messer(xV2,272,"V");
+  [[xR,110],[xR,215],[xR,232],[xR,320]].forEach(function(p){punkt(p[0],p[1]);});
+  // Spannungspfeile und Strompfeil
+  pfeil(xV1+42,118,208); formelzeichen("U","1",xV1+30,240,BLAU);
+  pfeil(xV2-42,240,312); formelzeichen("U","2",xV2-56,340-6,BLAU);
+  g.strokeStyle="#C0306A"; g.fillStyle="#C0306A"; g.lineWidth=2.5;
+  g.beginPath(); g.moveTo(150,38); g.lineTo(196,38); g.stroke();
+  g.beginPath(); g.moveTo(198,31); g.lineTo(212,38); g.lineTo(198,45); g.closePath(); g.fill();
+  g.font="italic 24px Cambria, Caladea, Georgia, serif"; g.textAlign="left"; g.fillText("I",168,30);
+  if(v.ueber){ g.fillStyle=ROT; g.font="bold 20px 'Noto Sans',sans-serif"; g.textAlign="center"; g.fillText("Lampe überlastet",xR+40,365-2); }
+  if(!L){ g.fillStyle="#5A666F"; g.font="21px 'Noto Sans',sans-serif"; g.textAlign="left"; g.fillText("Lampe",xR+30,306); g.fillText("wählen",xR+30,330); }
+}
+$("rR").addEventListener("input",function(){setzeR(parseInt(this.value,10));});
+$("bM10").onclick=function(){setzeR(z.R-10);};
+$("bM1").onclick=function(){setzeR(z.R-1);};
+$("bP1").onclick=function(){setzeR(z.R+1);};
+$("bP10").onclick=function(){setzeR(z.R+10);};
+$("bNetz").onclick=function(){ if(z.l===null) return; z.ein=!z.ein; if(z.ein) z.ab=false; auffrischen(); };
+$("bAb").onclick=function(){ if(z.ein||z.l===null) return; z.ab=true; auffrischen(); };
+$("bReset").onclick=function(){ z={l:START.l,ein:START.ein,R:START.R,ab:START.ab}; auffrischen(); };
+knoepfe(); auffrischen();
+})();
+</script>
+</body></html>
