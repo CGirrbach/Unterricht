@@ -52,6 +52,8 @@
  th,td{border:1px solid var(--linie);padding:6px 8px;text-align:left;vertical-align:top}
  th{background:var(--hell);font-size:14px}
  .tabelle{overflow-x:auto}
+ #protokoll{table-layout:fixed}
+ #protokoll td{overflow-wrap:anywhere}
  .leer{color:var(--grau);font-style:italic}
  @media(max-width:420px){.anz .wert{font-size:26px} th,td{padding:5px 5px;font-size:14px} button{padding:8px 10px}}
  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
@@ -82,8 +84,9 @@
  </div>
 
  <div class="tabelle"><table id="protokoll">
-  <tr><th>Nr.</th><th>Einstellung</th><th>Strommesser</th><th>Spannungsmesser</th></tr>
-  <tr class="leer"><td colspan="4">Noch keine Messung notiert.</td></tr>
+  <colgroup><col style="width:12%"><col style="width:38%"><col style="width:50%"></colgroup>
+  <tr><th>Nr.</th><th>Einstellung</th><th>Anzeigen</th></tr>
+  <tr class="leer"><td colspan="3">Noch keine Messung notiert.</td></tr>
  </table></div>
 </div>
 
@@ -128,16 +131,17 @@ knopfreihe($("kA"), STELLEN_A, function(x){return x.text;}, function(i){z.A=i;})
 knopfreihe($("kV"), STELLEN_V, function(x){return x.text;}, function(i){z.V=i;});
 $("bS").onclick=function(){ z.zu=!z.zu; auffrischen(); };
 $("bReset").onclick=function(){ start(); var tb=$("protokoll"); while(tb.rows.length>1) tb.deleteRow(1);
-  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='4'>Noch keine Messung notiert.</td>"; auffrischen(); };
+  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='3'>Noch keine Messung notiert.</td>"; auffrischen(); };
 $("bNotieren").onclick=function(){
   var w=werte(); if(!w) return;
   var tb=$("protokoll"), leer=tb.querySelector("tr.leer"); if(leer) leer.remove();
   z.nr++;
   var tr=document.createElement("tr");
-  var ein="<i class='fz'>U</i> = "+z.U+" V, <i class='fz'>R</i><sub>1</sub> = "+z.R1+" Ω, <i class='fz'>R</i><sub>2</sub> = "+z.R2+" Ω, Schalter "+(z.zu?"zu":"offen");
-  var a=z.A===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_A[z.A].text+": <b>"+anzeigeI(w)+"</b>";
-  var v=z.V===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_V[z.V].text+": <b>"+anzeigeU(w)+"</b>";
-  tr.innerHTML="<td>"+z.nr+"</td><td>"+ein+"</td><td>"+a+"</td><td>"+v+"</td>";
+  // Drei Spalten, alles untereinander: am Handy (390 px) ohne Wischen lesbar (Prüfung 03.12.2026)
+  var ein="<i class='fz'>U</i> = "+z.U+" V<br><i class='fz'>R</i><sub>1</sub> = "+z.R1+" Ω<br><i class='fz'>R</i><sub>2</sub> = "+z.R2+" Ω<br>Schalter "+(z.zu?"zu":"offen");
+  var a="Strommesser "+(z.A===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_A[z.A].text+": <b>"+anzeigeI(w)+"</b>");
+  var v="Spannungsmesser "+(z.V===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_V[z.V].text+": <b>"+anzeigeU(w)+"</b>");
+  tr.innerHTML="<td>"+z.nr+"</td><td>"+ein+"</td><td>"+a+"<br>"+v+"</td>";
   tb.appendChild(tr);
 };
 
