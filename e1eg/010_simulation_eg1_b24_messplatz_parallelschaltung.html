@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- Block EG1-B24 · Messplatz Parallelschaltung (Neubau 03.12.2026, Aufgabe IN der Stunde; genutzt auch in Block 25) -->
+<!-- Ziel-Erkenntnis (die Schüler finden sie selbst, die Seite nennt sie nicht):
+     Block 24: (1) An allen Zweigen liegt dieselbe Spannung wie am Netzgerät.
+               (2) Der Strom in der Zuleitung ist so groß wie die Summe der Teilströme (Knotenregel).
+               (3) Durch den kleineren Widerstand fließt der größere Strom; I1 durch I2 ist R2 durch R1.
+     Block 25: (4) Mit jedem zugeschalteten Zweig steigt der Gesamtstrom; U durch I (Ersatzwiderstand) wird kleiner,
+               kleiner als der kleinste Einzelwiderstand. (5) 1 durch R ist die Summe der Einzelleitwerte.
+     Einstellbereich: U = 0 bis 12 V in 1-V-Schritten; je Zweig R = 10, 20, 40, 50 oder 100 Ohm, Zweig ein oder aus.
+     Alle Anzeigen EXAKT: U durch 10, 20, 40, 50, 100 Ohm ergibt höchstens drei Nachkommastellen (7 V durch 40 Ohm =
+     0,175 A); die Summe dreier solcher Werte ebenfalls (größter Wert 3,6 A). Die Anzeige trägt alle Stellen, keine
+     Rundung: die Summe der Teilströme ist ziffernweise gleich der Anzeige in der Zuleitung.
+     Grenzfälle: U = 0 V ergibt überall 0; ein ausgeschalteter Zweig führt keinen Strom, sein Spannungsmesser am
+     Widerstand zeigt 0 V; alle Zweige aus: Zuleitung 0 A, Netzgerät zeigt weiter U.
+     Schaltung nach Europa Fachkunde S. 53, Bild 1 (Spannungsmesser am Erzeuger und an jedem Verbraucher) und Bild 2
+     (Strommesser in der Zuleitung und in jedem Zweig), Lampen durch Widerstände ersetzt wie Tabellenbuch S. 38.
+     Startstellung neutral: U = 0 V, alle Widerstände 100 Ohm, alle Zweige ein; alle Messgeräte zeigen 0. -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messplatz Parallelschaltung (Block 24)</title>
+<script type="application/json" id="sim-meta">{"startwerte":{"U":0,"R1":100,"R2":100,"R3":100,"zweige":"alle ein"},"loesungswerte":{"B24 Aufgabe 2: U 12 V, R 20/40/50 Ohm":"U1 = U2 = U3 = 12 V","B24 Aufgabe 3 a: U 12 V, R 20/40/50 Ohm":"I1 0,6 A, I2 0,3 A, I3 0,24 A, I 1,14 A","B24 Aufgabe 3 b: U 10 V, R 10/50/100 Ohm":"I1 1 A, I2 0,2 A, I3 0,1 A, I 1,3 A","B24 Aufgabe 4: U 12 V, Zweig 3 aus, R 20/40 und 10/50 Ohm":"0,6 A und 0,3 A; 1,2 A und 0,24 A","B25 Aufgabe 1: U 12 V, R 20/40/40 Ohm, Zweige nacheinander":"I 0,6 A, 0,9 A, 1,2 A","B25 Aufgabe 4: U 12 V, nur Zweig 2 und 3, je 40 Ohm":"I 0,6 A"}}</script>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ :root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--hell:#F4F6F8;--linie:#9AA5AE;--grau:#5A666F;--gruen:#2F7D62;--blau:#2557A3;--magenta:#C2186B}
+ html,body{margin:0;padding:0}
+ body{font-family:'Noto Sans',system-ui,Arial,sans-serif;color:var(--ink);background:#eef2f5;font-size:16px;line-height:1.45;padding:14px 10px 40px}
+ .wrap{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--linie);padding:16px 18px 22px}
+ .kopf{border-top:4px solid var(--kupfer);border-bottom:1px solid var(--ink);padding:8px 0;margin-bottom:12px}
+ .kopf .reihe{font-size:12px;letter-spacing:.06em;color:var(--kupfer);font-weight:700}
+ .kopf h1{font-size:22px;margin:3px 0 0}
+ .anleitung{background:var(--kupferhell);border:1.2px solid var(--ink);padding:9px 12px;font-size:15px;margin-bottom:12px}
+ canvas{width:100%;height:auto;display:block;border:1px solid var(--linie);background:#FFFDF2;touch-action:manipulation}
+ .gruppe{font-size:14px;font-weight:700;color:var(--grau);margin:12px 0 4px}
+ .anzeigen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ @media(max-width:560px){.anzeigen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ .anz{border:1.4px solid var(--ink);padding:6px 10px;background:var(--hell)}
+ .anz .name{font-size:14px;font-weight:700;color:var(--grau)}
+ .anz .wert{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .anz.strom .wert{color:var(--kupfer)}
+ .wahl .titel{font-size:15px;font-weight:700;margin:14px 0 4px}
+ .knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ button{font:inherit;font-size:15px;min-height:46px;min-width:46px;padding:8px 12px;border:1.4px solid var(--kupfer);background:#fff;color:var(--kupfer);cursor:pointer}
+ button.an{background:var(--kupfer);color:#fff}
+ button.schalter{border-color:var(--ink);color:var(--ink);min-width:112px;font-weight:700}
+ button.schalter.an{background:var(--ink);color:#fff}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ button.schritt{font-size:22px;font-weight:700;padding:4px 0;width:52px}
+ .regler{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+ .regler input[type=range]{flex:1 1 auto;min-width:110px;height:46px;accent-color:var(--kupfer);cursor:pointer}
+ .regler .wertU{font-weight:700;font-size:18px;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+ .zweig{border-top:1px solid var(--linie);padding-top:8px;margin-top:8px}
+ .zweig .knoepfe{margin-top:4px}
+ .fz{font-family:Cambria, Caladea, 'Noto Serif', Georgia, serif;font-style:italic}
+ sub{font-size:.75em}
+ .unten{margin-top:14px}
+ .quelle{font-size:13px;color:var(--grau);margin-top:16px}
+ @media(max-width:420px){.anz .wert{font-size:22px} button{padding:8px 9px}}
+ @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="kopf"><div class="reihe">E1EG · Lernfeld 1 · Grundschaltungen · Block 24 und 25</div><h1>Messplatz Parallelschaltung</h1></div>
+ <div class="anleitung"><b>So messen Sie:</b> Spannung am Netzgerät einstellen, Widerstände wählen, Zweige ein- oder ausschalten. Dann die Messgeräte ablesen. Die Aufträge stehen auf dem Arbeitsblatt.</div>
+
+ <canvas id="c" width="820" height="420" data-quelle="Messschaltung nach Europa Fachkunde S. 53, Bild 1 (Spannungsmesser am Erzeuger und an jedem Verbraucher) und Bild 2 (Strommesser in der Zuleitung und in jedem Zweig); Lampen durch Widerstände ersetzt wie Tabellenbuch S. 38"
+  aria-label="Messschaltung: Ein einstellbares Netzgerät G speist drei Zweige, die nebeneinander an denselben zwei Leitungen liegen. In der Zuleitung liegt ein Strommesser. In jedem Zweig liegen ein Schalter, ein Strommesser und ein Widerstand. Ein Spannungsmesser liegt am Netzgerät, je ein weiterer an jedem Widerstand."></canvas>
+
+ <div class="gruppe">Spannungsmesser</div>
+ <div class="anzeigen" aria-live="polite">
+  <div class="anz"><div class="name">am Netzgerät <i class="fz">U</i></div><div class="wert" id="aU">0 V</div></div>
+  <div class="anz"><div class="name">an <i class="fz">R</i><sub>1</sub>: <i class="fz">U</i><sub>1</sub></div><div class="wert" id="aU1">0 V</div></div>
+  <div class="anz"><div class="name">an <i class="fz">R</i><sub>2</sub>: <i class="fz">U</i><sub>2</sub></div><div class="wert" id="aU2">0 V</div></div>
+  <div class="anz"><div class="name">an <i class="fz">R</i><sub>3</sub>: <i class="fz">U</i><sub>3</sub></div><div class="wert" id="aU3">0 V</div></div>
+ </div>
+ <div class="gruppe">Strommesser</div>
+ <div class="anzeigen" aria-live="polite">
+  <div class="anz strom"><div class="name">Zuleitung <i class="fz">I</i></div><div class="wert" id="aI">0 A</div></div>
+  <div class="anz strom"><div class="name">Zweig 1: <i class="fz">I</i><sub>1</sub></div><div class="wert" id="aI1">0 A</div></div>
+  <div class="anz strom"><div class="name">Zweig 2: <i class="fz">I</i><sub>2</sub></div><div class="wert" id="aI2">0 A</div></div>
+  <div class="anz strom"><div class="name">Zweig 3: <i class="fz">I</i><sub>3</sub></div><div class="wert" id="aI3">0 A</div></div>
+ </div>
+
+ <div class="wahl">
+  <div class="titel">Spannung <i class="fz">U</i> am Netzgerät</div>
+  <div class="regler">
+   <button class="schritt" id="bMinus" type="button" aria-label="Spannung um 1 V verringern">−</button>
+   <input id="rU" type="range" min="0" max="12" step="1" value="0" aria-label="Spannung U in Volt">
+   <button class="schritt" id="bPlus" type="button" aria-label="Spannung um 1 V erhöhen">+</button>
+   <span class="wertU" id="wU">0 V</span>
+  </div>
+  <div id="zweige"></div>
+  <div class="knoepfe unten"><button id="bReset" type="button">Zurücksetzen</button></div>
+ </div>
+ <div class="quelle">Die Strommesser haben keinen Widerstand, die Spannungsmesser nehmen keinen Strom auf. Die Anzeigen zeigen alle Stellen, ohne Rundung.</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var WERTE=[10,20,40,50,100];
+var START={U:0,R:[100,100,100],ein:[true,true,true]};
+var z={U:START.U,R:START.R.slice(),ein:START.ein.slice()};
+var $=function(id){return document.getElementById(id);};
+
+function komma(s){return String(s).replace(".",",");}
+// exakt: alle Werte haben höchstens drei Nachkommastellen; Gleitkommareste werden auf 1e-9 geglättet
+function zahl(x){ var s=(Math.round(x*1e6)/1e6).toFixed(3).replace(/0+$/,"").replace(/\.$/,""); return komma(s); }
+function rechne(){
+  var Ik=[0,1,2].map(function(k){ return z.ein[k] ? z.U/z.R[k] : 0; });
+  var Uk=[0,1,2].map(function(k){ return z.ein[k] ? z.U : 0; });
+  return {U:z.U, Uk:Uk, Ik:Ik, I:Ik[0]+Ik[1]+Ik[2]};
+}
+
+function zweigeBauen(){
+  var d=$("zweige");
+  [0,1,2].forEach(function(k){
+    var box=document.createElement("div"); box.className="zweig";
+    var t=document.createElement("div"); t.className="titel";
+    t.innerHTML="Zweig "+(k+1)+": Widerstand <i class='fz'>R</i><sub>"+(k+1)+"</sub>";
+    box.appendChild(t);
+    var reihe=document.createElement("div"); reihe.className="knoepfe"; reihe.setAttribute("role","group");
+    reihe.setAttribute("aria-label","Zweig "+(k+1));
+    var s=document.createElement("button"); s.type="button"; s.className="schalter"; s.id="s"+k;
+    s.onclick=function(){ z.ein[k]=!z.ein[k]; auffrischen(); };
+    reihe.appendChild(s);
+    WERTE.forEach(function(r){
+      var b=document.createElement("button"); b.type="button"; b.textContent=r+" Ω"; b.setAttribute("data-k",k); b.setAttribute("data-r",r);
+      b.setAttribute("aria-label","R"+(k+1)+" = "+r+" Ohm");
+      b.onclick=function(){ z.R[k]=r; auffrischen(); };
+      reihe.appendChild(b);
+    });
+    box.appendChild(reihe); d.appendChild(box);
+  });
+}
+function auffrischen(){
+  var w=rechne();
+  [0,1,2].forEach(function(k){
+    var s=$("s"+k); s.textContent="Zweig "+(k+1)+(z.ein[k]?": ein":": aus"); s.classList.toggle("an",z.ein[k]); s.setAttribute("aria-pressed",z.ein[k]?"true":"false");
+    Array.prototype.forEach.call(document.querySelectorAll("button[data-k='"+k+"']"),function(b){
+      var an=(+b.getAttribute("data-r")===z.R[k]); b.classList.toggle("an",an); b.setAttribute("aria-pressed",an?"true":"false");
+    });
+  });
+  $("rU").value=z.U; $("wU").textContent=z.U+" V";
+  $("bMinus").disabled=(z.U<=0); $("bPlus").disabled=(z.U>=12);
+  $("aU").textContent=z.U+" V";
+  $("aU1").textContent=zahl(w.Uk[0])+" V"; $("aU2").textContent=zahl(w.Uk[1])+" V"; $("aU3").textContent=zahl(w.Uk[2])+" V";
+  $("aI").textContent=zahl(w.I)+" A";
+  $("aI1").textContent=zahl(w.Ik[0])+" A"; $("aI2").textContent=zahl(w.Ik[1])+" A"; $("aI3").textContent=zahl(w.Ik[2])+" A";
+  zeichne();
+}
+function zuruecksetzen(){ z={U:START.U,R:START.R.slice(),ein:START.ein.slice()}; auffrischen(); }
+
+// ---------- Messschaltung nach Fachkunde S. 53, Bild 1 und 2 ----------
+var c=$("c"), g=c.getContext("2d");
+var W=820, H=420, YO=62, YU=372, XG=62, XVQ=150, XA=236, XZ=[340,520,700];
+var PINK="#C2186B", BLAU="#2557A3", INK="#1A2530";
+function schrift(){ var css=c.clientWidth||W; return Math.max(20, Math.min(30, 12*W/css)); }   // am Handy mindestens 12 px
+function fz(t,x,y,px,farbe,ausr,index){            // Formelzeichen kursiv mit Serifen, Index aufrecht und kleiner
+  g.fillStyle=farbe; g.textBaseline="alphabetic";
+  g.font="italic "+px+"px Cambria, Caladea, 'Noto Serif', Georgia, serif";
+  var w1=g.measureText(t).width, w2=0;
+  if(index){ g.font=Math.round(px*0.72)+"px 'Noto Sans',Arial,sans-serif"; w2=g.measureText(index).width; }
+  var x0= ausr==="right" ? x-w1-w2 : (ausr==="center" ? x-(w1+w2)/2 : x);
+  g.font="italic "+px+"px Cambria, Caladea, 'Noto Serif', Georgia, serif"; g.textAlign="left"; g.fillText(t,x0,y);
+  if(index){ g.font=Math.round(px*0.72)+"px 'Noto Sans',Arial,sans-serif"; g.fillText(index,x0+w1+1,y+px*0.28); }
+}
+function text(t,x,y,px,farbe,ausr,fett){ g.fillStyle=farbe; g.textBaseline="alphabetic"; g.textAlign=ausr||"left"; g.font=(fett?"bold ":"")+px+"px 'Noto Sans',Arial,sans-serif"; g.fillText(t,x,y); }
+function linie(p){ g.beginPath(); g.moveTo(p[0][0],p[0][1]); for(var i=1;i<p.length;i++) g.lineTo(p[i][0],p[i][1]); g.stroke(); }
+function punkt(x,y){ g.fillStyle=INK; g.beginPath(); g.arc(x,y,5,0,6.2832); g.fill(); }
+function pfeil(x0,y0,x1,y1,farbe){
+  g.strokeStyle=farbe; g.fillStyle=farbe; g.lineWidth=2.6;
+  g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x1-13*Math.cos(a-0.4),y1-13*Math.sin(a-0.4)); g.lineTo(x1-13*Math.cos(a+0.4),y1-13*Math.sin(a+0.4)); g.closePath(); g.fill();
+}
+function geraet(x,y,r,b){ g.fillStyle="#fff"; g.strokeStyle=INK; g.lineWidth=3; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill(); g.stroke(); text(b,x,y+r*0.36,Math.round(r*1.05),INK,"center",true); }
+function zeichne(){
+  var px=schrift(), klein=Math.round(px*0.85), schmal=(c.clientWidth||W)<600;   // Handy: Werte stehen auf den Knöpfen
+  g.clearRect(0,0,W,H);
+  g.lineCap="round"; g.lineJoin="round"; g.strokeStyle=INK; g.lineWidth=3;
+  // Leitungen: oben vom Pluspol über den Strommesser zu den Zweigen, unten zurück zum Minuspol
+  linie([[XG,170],[XG,YO],[XA-22,YO]]); linie([[XA+22,YO],[XZ[2],YO]]);
+  linie([[XG,250],[XG,YU],[XZ[2],YU]]);
+  // Spannungsmesser am Netzgerät
+  linie([[XVQ,YO],[XVQ,188]]); linie([[XVQ,232],[XVQ,YU]]); punkt(XVQ,YO); punkt(XVQ,YU);
+  geraet(XVQ,210,22,"V"); pfeil(XVQ+38,96,XVQ+38,334,BLAU); fz("U",XVQ+48,226,px,BLAU,"left");
+  // Netzgerät G (einstellbar)
+  g.fillStyle="#fff"; g.strokeStyle=INK; g.lineWidth=3; g.fillRect(XG-28,170,56,80); g.strokeRect(XG-28,170,56,80);
+  text("G",XG,207,26,INK,"center",true);
+  g.lineWidth=2.4; linie([[XG-13,222],[XG+13,222]]); g.setLineDash([5,4]); linie([[XG-13,231],[XG+13,231]]); g.setLineDash([]);
+  text("+",XG-40,166,24,INK,"center",true); text("−",XG-40,272,24,INK,"center",true);
+  // Strommesser in der Zuleitung
+  geraet(XA,YO,22,"A"); pfeil(XA-26,YO-30,XA+20,YO-30,PINK); fz("I",XA+30,YO-22,px,PINK,"left");
+  // drei Zweige
+  for(var k=0;k<3;k++){
+    var x=XZ[k], an=z.ein[k];
+    g.strokeStyle=INK; g.lineWidth=3;
+    punkt(x,YO); punkt(x,YU);
+    linie([[x,YO],[x,92]]);                                   // zum oberen Kontakt des Schalters
+    g.fillStyle=INK; g.beginPath(); g.arc(x,92,3.5,0,6.2832); g.fill();
+    if(an) linie([[x,128],[x,92]]); else linie([[x,128],[x-20,98]]);   // Schließer: Messer geschlossen oder offen
+    linie([[x,128],[x,150]]);
+    geraet(x,170,20,"A");
+    pfeil(x-34,150,x-34,192,PINK); fz("I",x-44,182,px,PINK,"right",String(k+1));
+    g.strokeStyle=INK; g.lineWidth=3;
+    linie([[x,190],[x,226]]);
+    // Widerstand
+    g.fillStyle="#fff"; g.strokeStyle=INK; g.lineWidth=3; g.fillRect(x-12,226,24,76); g.strokeRect(x-12,226,24,76);
+    linie([[x,302],[x,YU]]);
+    fz("R",x-24,258,px,INK,"right",String(k+1));
+    if(!schmal) text(z.R[k]+" Ω",x-24,258+klein+6,klein,INK,"right",false);
+    // Spannungsmesser am Widerstand
+    punkt(x,212); punkt(x,316);
+    linie([[x,212],[x+46,212],[x+46,244]]); linie([[x+46,284],[x+46,316],[x,316]]);
+    geraet(x+46,264,19,"V");
+    pfeil(x+80,234,x+80,296,BLAU); fz("U",x+88,schmal?336:276,px,BLAU,"left",String(k+1));
+  }
+}
+$("rU").addEventListener("input",function(){ z.U=parseInt(this.value,10); auffrischen(); });
+$("bMinus").onclick=function(){ if(z.U>0){z.U--; auffrischen();} };
+$("bPlus").onclick=function(){ if(z.U<12){z.U++; auffrischen();} };
+$("bReset").onclick=zuruecksetzen;
+window.addEventListener("resize",zeichne);
+// Prüfzugang für die Nachrechnung: setzt die Einstellung und gibt die Anzeigen zurück
+window.probe=function(U,R1,R2,R3,e1,e2,e3){
+  z.U=U; z.R=[R1,R2,R3]; z.ein=[e1!==false,e2!==false,e3!==false]; auffrischen();
+  return ["aU","aU1","aU2","aU3","aI","aI1","aI2","aI3"].map(function(id){ return id+"="+$(id).textContent; }).join("; ");
+};
+zweigeBauen(); auffrischen();
+})();
+</script>
+</body></html>
