@@ -1,0 +1,239 @@
+<!doctype html>
+<!-- Block EG1-B22 und EG1-B23 · Messplatz Reihenschaltung (Neubau 03.12.2026, Aufgabe IN der Stunde) -->
+<!-- Ziel-Erkenntnis (die Schüler finden sie selbst, die Seite nennt sie nicht):
+     Block 22: (1) Der Strommesser zeigt vor R1, zwischen R1 und R2 und nach R2 dieselbe Stromstärke.
+               (2) Die Teilspannungen U1 und U2 ergeben zusammen die Spannung U der Quelle; mit Vorzeichen um die
+                   Masche gezählt ist die Summe null (Maschenregel).
+     Block 23: (3) U geteilt durch I ergibt die Summe R1 + R2 (Ersatzwiderstand, Fachkunde S. 49, Versuch 3).
+               (4) U1 durch U2 ist gleich R1 durch R2 (Spannungsteilerregel).
+     Rechenmodell (Fachkunde S. 49/50, Tabellenbuch S. 30 und 38): I = U/(R1 + R2), U1 = I · R1, U2 = I · R2,
+     ideale Messgeräte. Das Modell steht nur hier im Kommentar, nicht auf der Seite.
+     Einstellbereich: U = 6, 12, 24 V; R1, R2 = 100, 200, 300 Ω. In allen 27 Einstellungen ist die Stromstärke eine
+     ganze Zahl in mA und jede Spannung hat höchstens eine Nachkommastelle: Die Anzeigen sind exakt, U1 + U2 = U gilt
+     ohne Rundungsrest (B07-Befund, alle Einstellungen nachgerechnet).
+     Grenzfall: Schalter offen, dann I = 0, U1 = U2 = 0, an der Quelle liegt U.
+     Startstellung neutral: keine Spannung gewählt, keine Widerstände, Schalter offen, kein Messgerät gesetzt. -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messplatz Reihenschaltung (Block 22 und 23)</title>
+<script type="application/json" id="sim-meta">{"startwerte":{"U":null,"R1":null,"R2":null,"Schalter":"offen","Strommesser":null,"Spannungsmesser":null},
+"loesungswerte":{"B22 Aufgabe 2 a (12 V, 100 Ω, 100 Ω)":"60 mA an allen drei Stellen","B22 Aufgabe 2 b (12 V, 100 Ω, 300 Ω)":"30 mA an allen drei Stellen","B22 Aufgabe 3 a (12 V, 200 Ω, 200 Ω)":"6 V, 6 V, 12 V","B22 Aufgabe 3 b (24 V, 100 Ω, 200 Ω)":"8 V, 16 V, 24 V","B23 Aufgabe 2 a (12 V, 100 Ω, 200 Ω)":"40 mA","B23 Aufgabe 2 b (24 V, 200 Ω, 300 Ω)":"48 mA","B23 Aufgabe 3 a (6 V, 100 Ω, 300 Ω)":"1,5 V, 4,5 V","B23 Aufgabe 3 b (12 V, 300 Ω, 200 Ω)":"7,2 V, 4,8 V"}}</script>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ :root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--hell:#F4F6F8;--linie:#9AA5AE;--grau:#5A666F;--gruen:#2F7D62;--blau:#1769AA;--magenta:#B5175E}
+ html,body{margin:0;padding:0}
+ body{font-family:'Noto Sans',system-ui,Arial,sans-serif;color:var(--ink);background:#eef2f5;font-size:16px;line-height:1.45;padding:14px 10px 40px}
+ .wrap{max-width:1000px;margin:0 auto;background:#fff;border:1px solid var(--linie);padding:16px 18px 22px}
+ .kopf{border-top:4px solid var(--kupfer);border-bottom:1px solid var(--ink);padding:8px 0;margin-bottom:12px}
+ .kopf .reihe{font-size:12px;letter-spacing:.06em;color:var(--kupfer);font-weight:700}
+ .kopf h1{font-size:22px;margin:3px 0 0}
+ .anleitung{background:var(--kupferhell);border:1.2px solid var(--ink);padding:9px 12px;font-size:15px;margin-bottom:12px}
+ .buehne{display:grid;grid-template-columns:1fr;gap:12px}
+ @media(min-width:780px){.buehne{grid-template-columns:1.45fr 1fr}}
+ canvas{width:100%;height:auto;display:block;border:1px solid var(--linie);background:#fff;touch-action:manipulation}
+ .anzeigen{display:grid;grid-template-columns:1fr;gap:8px;align-content:start}
+ .anz{border:1.4px solid var(--ink);padding:8px 12px;background:var(--hell)}
+ .anz .name{font-size:14px;font-weight:700;color:var(--grau)}
+ .anz .wert{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+ .anz.strom .wert{color:var(--magenta)}
+ .anz.spann .wert{color:var(--blau)}
+ .anz .wo{font-size:14px;color:var(--grau)}
+ .anz .wert.ohne{font-size:18px;font-weight:400;color:var(--grau);line-height:44px}
+ .hinweis{font-size:14px;color:var(--grau);min-height:1.4em}
+ .wahl{margin:12px 0 4px}
+ .wahl .titel{font-size:14px;font-weight:700;margin:10px 0 4px}
+ .knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+ button{font:inherit;font-size:15px;min-height:46px;padding:8px 14px;border:1.4px solid var(--kupfer);background:#fff;color:var(--kupfer);cursor:pointer;border-radius:0}
+ button.an{background:var(--kupfer);color:#fff}
+ button.gruen{border-color:var(--gruen);color:#fff;background:var(--gruen);font-weight:700}
+ button.gruen:disabled{background:#fff;color:var(--gruen);opacity:.5;cursor:not-allowed}
+ i.fz{font-family:Cambria,Caladea,'Times New Roman',serif}
+ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+ th,td{border:1px solid var(--linie);padding:6px 8px;text-align:left;vertical-align:top}
+ th{background:var(--hell);font-size:14px}
+ .tabelle{overflow-x:auto}
+ .leer{color:var(--grau);font-style:italic}
+ @media(max-width:420px){.anz .wert{font-size:26px} th,td{padding:5px 5px;font-size:14px} button{padding:8px 10px}}
+ @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="kopf"><div class="reihe">E1EG · Lernfeld 1 · Block 22 und 23</div><h1>Messplatz Reihenschaltung</h1></div>
+ <div class="anleitung"><b>So messen Sie:</b> Spannung der Quelle und die beiden Widerstände wählen, Schalter schließen. Strommesser und Spannungsmesser an eine Messstelle setzen und ablesen. <b>Messung notieren</b> schreibt beide Anzeigen ins Messprotokoll.</div>
+
+ <div class="buehne">
+  <canvas id="c" data-quelle="Anordnung nach Fachkunde S. 50, Bild (Strom, Spannungen und Widerstände in einer Reihenschaltung); Messstellen nach Fachkunde S. 49, Bild 1 und 2; Schaltzeichen nach Tabellenbuch S. 86"
+   aria-label="Reihenschaltung: Spannungsquelle G mit Schalter S, Widerstand R1 und Widerstand R2. Ein Strommesser und ein Spannungsmesser lassen sich an verschiedene Messstellen setzen."></canvas>
+  <div class="anzeigen">
+   <div class="anz strom"><div class="name">Strommesser</div><div class="wert" id="aI"></div><div class="wo" id="wI">nicht gesetzt</div></div>
+   <div class="anz spann"><div class="name">Spannungsmesser</div><div class="wert" id="aU"></div><div class="wo" id="wU">nicht gesetzt</div></div>
+   <div class="hinweis" id="hinweis"></div>
+  </div>
+ </div>
+
+ <div class="wahl">
+  <div class="titel">1. Spannung der Quelle <i class="fz">U</i></div><div class="knoepfe" id="kU"></div>
+  <div class="titel">2. Widerstand <i class="fz">R</i><sub>1</sub></div><div class="knoepfe" id="kR1"></div>
+  <div class="titel">3. Widerstand <i class="fz">R</i><sub>2</sub></div><div class="knoepfe" id="kR2"></div>
+  <div class="titel">4. Schalter S</div><div class="knoepfe"><button id="bS">Schalter schließen</button></div>
+  <div class="titel">5. Strommesser setzen</div><div class="knoepfe" id="kA"></div>
+  <div class="titel">6. Spannungsmesser setzen</div><div class="knoepfe" id="kV"></div>
+  <div class="titel">7. Protokoll</div>
+  <div class="knoepfe"><button class="gruen" id="bNotieren" disabled>Messung notieren</button><button id="bReset">Zurücksetzen</button></div>
+ </div>
+
+ <div class="tabelle"><table id="protokoll">
+  <tr><th>Nr.</th><th>Einstellung</th><th>Strommesser</th><th>Spannungsmesser</th></tr>
+  <tr class="leer"><td colspan="4">Noch keine Messung notiert.</td></tr>
+ </table></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SPANNUNGEN=[6,12,24], WIDERSTAENDE=[100,200,300];
+// Messstellen: Index für I1, I2, I3 (Fachkunde S. 49, Bild 1: vor, zwischen, nach den Verbrauchern)
+var STELLEN_A=[{id:"vor",text:"vor R₁",idx:"1"},{id:"zw",text:"zwischen R₁ und R₂",idx:"2"},{id:"nach",text:"nach R₂",idx:"3"}];
+var STELLEN_V=[{id:"r1",text:"an R₁"},{id:"r2",text:"an R₂"},{id:"q",text:"an der Quelle"}];
+var z; // Zustand
+function start(){ z={U:null,R1:null,R2:null,zu:false,A:null,V:null,nr:0}; }
+start();
+var $=function(id){return document.getElementById(id);};
+
+function komma(s){return String(s).replace(".",",");}
+function sig(x){ // höchstens drei gültige Ziffern, ohne Nullen am Ende (alle Werte des Messplatzes sind exakt)
+  var s=Number(x.toPrecision(3)).toString(); return komma(s);
+}
+function strom(I){ if(I===0) return "0 A"; if(I<1) return sig(I*1000)+" mA"; return sig(I)+" A"; }
+function spannung(U){ if(U===0) return "0 V"; return sig(U)+" V"; }
+
+function bereit(){ return z.U!==null && z.R1!==null && z.R2!==null; }
+// Rechnung in ganzen Milliampere: U · 1000 ist durch jede Summe R1 + R2 (200 bis 600 Ω) teilbar
+function werte(){
+  if(!bereit()) return null;
+  var ImA = z.zu ? (z.U*1000)/(z.R1+z.R2) : 0;
+  var U1 = ImA*z.R1/1000, U2 = ImA*z.R2/1000;
+  return {I:ImA/1000, U1:U1, U2:U2, U:z.U};
+}
+function anzeigeI(w){ if(!w||z.A===null) return null; return strom(w.I); }
+function anzeigeU(w){ if(!w||z.V===null) return null;
+  var s=STELLEN_V[z.V].id; return spannung(s==="r1"?w.U1:s==="r2"?w.U2:w.U); }
+
+function knopfreihe(el, liste, text, wahl){
+  liste.forEach(function(x,i){ var b=document.createElement("button"); b.innerHTML=text(x); b.onclick=function(){wahl(i);auffrischen();}; el.appendChild(b); });
+}
+knopfreihe($("kU"), SPANNUNGEN, function(x){return x+" V";}, function(i){z.U=SPANNUNGEN[i];});
+knopfreihe($("kR1"), WIDERSTAENDE, function(x){return x+" Ω";}, function(i){z.R1=WIDERSTAENDE[i];});
+knopfreihe($("kR2"), WIDERSTAENDE, function(x){return x+" Ω";}, function(i){z.R2=WIDERSTAENDE[i];});
+knopfreihe($("kA"), STELLEN_A, function(x){return x.text;}, function(i){z.A=i;});
+knopfreihe($("kV"), STELLEN_V, function(x){return x.text;}, function(i){z.V=i;});
+$("bS").onclick=function(){ z.zu=!z.zu; auffrischen(); };
+$("bReset").onclick=function(){ start(); var tb=$("protokoll"); while(tb.rows.length>1) tb.deleteRow(1);
+  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='4'>Noch keine Messung notiert.</td>"; auffrischen(); };
+$("bNotieren").onclick=function(){
+  var w=werte(); if(!w) return;
+  var tb=$("protokoll"), leer=tb.querySelector("tr.leer"); if(leer) leer.remove();
+  z.nr++;
+  var tr=document.createElement("tr");
+  var ein="<i class='fz'>U</i> = "+z.U+" V, <i class='fz'>R</i><sub>1</sub> = "+z.R1+" Ω, <i class='fz'>R</i><sub>2</sub> = "+z.R2+" Ω, Schalter "+(z.zu?"zu":"offen");
+  var a=z.A===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_A[z.A].text+": <b>"+anzeigeI(w)+"</b>";
+  var v=z.V===null?"<span class='leer'>nicht gesetzt</span>":STELLEN_V[z.V].text+": <b>"+anzeigeU(w)+"</b>";
+  tr.innerHTML="<td>"+z.nr+"</td><td>"+ein+"</td><td>"+a+"</td><td>"+v+"</td>";
+  tb.appendChild(tr);
+};
+
+function markiere(el, wahl, liste){ Array.prototype.forEach.call(el.children,function(b,i){ b.classList.toggle("an", liste[i]===wahl || i===wahl && typeof liste[0]==="object"); }); }
+function auffrischen(){
+  markiere($("kU"), z.U, SPANNUNGEN); markiere($("kR1"), z.R1, WIDERSTAENDE); markiere($("kR2"), z.R2, WIDERSTAENDE);
+  markiere($("kA"), z.A, STELLEN_A); markiere($("kV"), z.V, STELLEN_V);
+  $("bS").textContent = z.zu ? "Schalter öffnen" : "Schalter schließen";
+  $("bS").classList.toggle("an", z.zu);
+  var w=werte();
+  var ai=anzeigeI(w), au=anzeigeU(w);
+  $("aI").textContent = ai===null ? "kein Messwert" : ai; $("aI").classList.toggle("ohne", ai===null);
+  $("aU").textContent = au===null ? "kein Messwert" : au; $("aU").classList.toggle("ohne", au===null);
+  $("wI").textContent = z.A===null ? "nicht gesetzt" : STELLEN_A[z.A].text;
+  $("wU").textContent = z.V===null ? "nicht gesetzt" : STELLEN_V[z.V].text;
+  var h="";
+  if(!bereit()) h="Wählen Sie die Spannung und beide Widerstände.";
+  else if(!z.zu) h="Der Schalter ist offen.";
+  else if(z.A===null||z.V===null) h="Setzen Sie die Messgeräte.";
+  $("hinweis").textContent=h;
+  $("bNotieren").disabled = !bereit() || (z.A===null && z.V===null);
+  zeichne();
+}
+
+// ---------- Schaltung (Anordnung wie Fachkunde S. 50, Bild) ----------
+var c=$("c"), g=c.getContext("2d"), BW=590, BH=440;
+function groesse(){ var d=window.devicePixelRatio||1; c.width=BW*d; c.height=BH*d; g.setTransform(d,0,0,d,0,0); zeichne(); }
+var INK="#1A2530", KUP="#A34E0E", BLAU="#1769AA", MAG="#B5175E", GRAU="#5A666F";
+var XL=110, XR=400, YO=50, YU=390;
+function linie(pts,farbe,breite,strich){ g.beginPath(); g.moveTo(pts[0][0],pts[0][1]); for(var i=1;i<pts.length;i++) g.lineTo(pts[i][0],pts[i][1]);
+  g.strokeStyle=farbe||INK; g.lineWidth=breite||3; g.setLineDash(strich||[]); g.stroke(); g.setLineDash([]); }
+function punkt(x,y){ g.beginPath(); g.arc(x,y,4.5,0,6.283); g.fillStyle=INK; g.fill(); }
+function fz(x,y,zeichen,index,farbe,ausr){ // Formelzeichen kursiv (Serifenschrift) mit tiefgestelltem Index
+  g.fillStyle=farbe; g.textBaseline="alphabetic";
+  g.font="italic 32px Cambria,Caladea,'Times New Roman',serif"; var w1=g.measureText(zeichen).width;
+  g.font="22px 'Noto Sans',Arial,sans-serif"; var w2=index?g.measureText(index).width:0;
+  var x0 = ausr==="rechts" ? x-w1-w2 : ausr==="mitte" ? x-(w1+w2)/2 : x;
+  g.textAlign="left"; g.font="italic 32px Cambria,Caladea,'Times New Roman',serif"; g.fillText(zeichen,x0,y);
+  if(index){ g.font="22px 'Noto Sans',Arial,sans-serif"; g.fillText(index,x0+w1+1,y+8); }
+}
+function pfeil(x1,y1,x2,y2,farbe){ linie([[x1,y1],[x2,y2]],farbe,2.6);
+  var a=Math.atan2(y2-y1,x2-x1), l=12; g.beginPath(); g.moveTo(x2,y2);
+  g.lineTo(x2-l*Math.cos(a-0.4),y2-l*Math.sin(a-0.4)); g.lineTo(x2-l*Math.cos(a+0.4),y2-l*Math.sin(a+0.4)); g.closePath(); g.fillStyle=farbe; g.fill(); }
+function messgeraet(x,y,buchstabe){ g.beginPath(); g.arc(x,y,21,0,6.283); g.fillStyle="#fff"; g.fill(); g.lineWidth=3; g.strokeStyle=INK; g.stroke();
+  g.fillStyle=KUP; g.font="bold 26px 'Noto Sans',Arial,sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(buchstabe,x,y+1); g.textBaseline="alphabetic"; }
+function widerstand(y0, name, wert){ // senkrecht auf dem rechten Zweig, Höhe 80
+  g.fillStyle="#fff"; g.fillRect(XR-12,y0,24,80); g.lineWidth=3; g.strokeStyle=INK;
+  if(wert===null){ g.setLineDash([6,5]); } g.strokeRect(XR-12,y0,24,80); g.setLineDash([]);
+  fz(XR-24,y0+34,"R",name,INK,"rechts");
+  g.font="24px 'Noto Sans',Arial,sans-serif"; g.fillStyle=INK; g.textAlign="right"; g.fillText(wert===null?"?":wert+" Ω",XR-24,y0+70);
+}
+function zeichne(){
+  g.clearRect(0,0,BW,BH);
+  var A=z.A===null?null:STELLEN_A[z.A].id, V=z.V===null?null:STELLEN_V[z.V].id;
+  // Leitungen mit Lücken für Schalter, Strommesser und Widerstände
+  var oben=[[XL,170],[XL,YO],[150,YO]];
+  linie(oben);
+  var xs1=150, xs2=200;                                   // Schalter S
+  linie(A==="vor"?[[xs2,YO],[279,YO]]:[[xs2,YO],[XR,YO],[XR,85]]);
+  if(A==="vor") linie([[321,YO],[XR,YO],[XR,85]]);
+  linie(A==="zw"?[[XR,165],[XR,194]]:[[XR,165],[XR,265]]);
+  if(A==="zw") linie([[XR,236],[XR,265]]);
+  linie(A==="nach"?[[XR,345],[XR,YU],[286,YU]]:[[XR,345],[XR,YU],[XL,YU],[XL,270]]);
+  if(A==="nach") linie([[244,YU],[XL,YU],[XL,270]]);
+  // Schalter
+  punkt(xs1,YO); punkt(xs2,YO);
+  if(z.zu) linie([[xs1,YO],[xs2,YO]],INK,3); else linie([[xs1,YO],[xs2-6,YO-28]],INK,3);
+  g.font="bold 24px 'Noto Sans',Arial,sans-serif"; g.fillStyle=INK; g.textAlign="center"; g.fillText("S",175,YO+34);
+  // Quelle G
+  g.fillStyle="#fff"; g.fillRect(XL-30,170,60,100); g.lineWidth=3; g.strokeStyle=INK; g.strokeRect(XL-30,170,60,100);
+  g.fillStyle=INK; g.font="30px 'Noto Sans',Arial,sans-serif"; g.textAlign="center"; g.fillText("G",XL,219);
+  linie([[XL-15,234],[XL+15,234]],INK,2.4); linie([[XL-15,243],[XL+15,243]],INK,2.4,[5,4]);
+  g.font="bold 28px 'Noto Sans',Arial,sans-serif"; g.fillText("+",XL-44,164); g.fillText("−",XL-44,296);
+  g.font="24px 'Noto Sans',Arial,sans-serif"; g.textAlign="left"; g.fillText(z.U===null?"? V":z.U+" V",XL+38,228);
+  pfeil(XL-62,180,XL-62,262,BLAU); fz(XL-72,234,"U","",BLAU,"rechts");
+  // Widerstände
+  widerstand(85,"1",z.R1); widerstand(265,"2",z.R2);
+  pfeil(XR+30,92,XR+30,160,BLAU); fz(XR+40,136,"U","1",BLAU);
+  pfeil(XR+30,272,XR+30,340,BLAU); fz(XR+40,316,"U","2",BLAU);
+  // Strommesser mit Strombezugspfeil
+  if(A===null){ pfeil(232,YO-16,282,YO-16,MAG); fz(257,YO-23,"I","",MAG,"mitte"); }
+  else if(A==="vor"){ messgeraet(300,YO,"A"); pfeil(232,YO-16,268,YO-16,MAG); fz(250,YO-24,"I","1",MAG,"mitte"); }
+  else if(A==="zw"){ messgeraet(XR,215,"A"); pfeil(XR-34,196,XR-34,232,MAG); fz(XR-46,222,"I","2",MAG,"rechts"); }
+  else { messgeraet(265,YU,"A"); pfeil(232,YU+18,196,YU+18,MAG); fz(188,YU+27,"I","3",MAG,"rechts"); }
+  // Spannungsmesser mit gestrichelten Messleitungen
+  if(V==="r1"||V==="r2"){
+    var y0 = V==="r1" ? 72 : 252, y1 = V==="r1" ? 178 : 358, ym=(y0+y1)/2;
+    linie([[XR,y0],[530,y0],[530,ym-21]],INK,2.2,[7,5]); linie([[XR,y1],[530,y1],[530,ym+21]],INK,2.2,[7,5]);
+    punkt(XR,y0); punkt(XR,y1); messgeraet(530,ym,"V");
+  } else if(V==="q"){
+    linie([[XL,120],[245,120],[245,199]],INK,2.2,[7,5]); linie([[XL,320],[245,320],[245,241]],INK,2.2,[7,5]);
+    punkt(XL,120); punkt(XL,320); messgeraet(245,220,"V");
+  }
+}
+window.addEventListener("resize", groesse);
+groesse(); auffrischen();
+})();
+</script>
+</body></html>
