@@ -1,0 +1,242 @@
+<!doctype html>
+<!-- Block EG1-B29 · Messplatz Leitung (Neubau 03.12.2026, Aufgabe IN der Stunde) -->
+<!-- Ziel-Erkenntnis (die Schüler finden sie selbst, die Seite nennt sie nicht):
+     (1) Am Ende der Leitung ist die Spannung kleiner als am Anfang: U2 < U1 (Fachkunde S. 52, Versuch 1).
+     (2) Der Unterschied U1 − U2 wächst mit dem Strom (zweiter Heizwiderstand, Fachkunde S. 52, Versuch 2) und mit der
+         Länge der Leitung; geteilt durch den Strom ergibt er bei gleicher Leitung immer denselben Wert: den
+         Widerstand der Leitung (Ohm'sches Gesetz, Block 12).
+     (3) Dieser Widerstand ist doppelt so groß wie der eines Drahtes der Länge l (Formel aus Block 13): Der Strom fließt
+         durch Hin- und Rückleiter, R_Ltg = 2 · l / (γ · A) (Tabellenbuch S. 192).
+     Rechenmodell: ideales Netzgerät U1 = 24 V; Kupfer γ = 56 m/(Ω · mm²) (Tabellenbuch S. 192 und S. 559);
+     R_Ltg = 2 · l / (γ · A); Heizwiderstand je 7 Ω (zwei parallel 3,5 Ω); I = U1 / (R_Heiz + R_Ltg); U2 = I · R_Heiz.
+     Anzeige: drei Nachkommastellen, Nullen am Ende weggelassen. Nachgerechnet (03.12.2026, exakte Brüche, im Browser abgelesen) für alle
+     12 Einstellungen: (U1 − U2) / I aus den ANGEZEIGTEN Werten ergibt auf drei geltende Ziffern genau R_Ltg.
+     Die Werte der Aufgabe gehen auf: 21 m, 1,5 mm², ein Heizwiderstand 24 V / 22,4 V / 3,2 A; zwei Heizwiderstände
+     24 V / 21 V / 6 A; 42 m, ein Heizwiderstand 24 V / 21 V / 3 A. 4 mm² wird nicht angeboten (0,1875 Ω liegt auf der
+     Rundungsgrenze, die Anzeige trüge die Aussage dort nicht genau).
+     Grenzfall: 63 m, 1,5 mm², zwei Heizwiderstände: U2 = 16,8 V, 30 % der Spannung fehlen.
+     Startstellung neutral: keine Länge, kein Querschnitt, kein Heizwiderstand gewählt, Anzeigen leer. -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messplatz Leitung (Block 29)</title>
+<script type="application/json" id="sim-meta">{"startwerte":{"l":null,"A":null,"heizwiderstaende":null,"U1":null,"U2":null,"I":null},"loesungswerte":{"21 m, 1,5 mm², ein Heizwiderstand":"U1 = 24 V, U2 = 22,4 V, I = 3,2 A","21 m, 1,5 mm², zwei Heizwiderstände":"U1 = 24 V, U2 = 21 V, I = 6 A","42 m, 1,5 mm², ein Heizwiderstand":"U1 = 24 V, U2 = 21 V, I = 3 A"}}</script>
+<style>
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ :root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--hell:#F4F6F8;--linie:#9AA5AE;--grau:#5A666F;--gruen:#2F7D62}
+ html,body{margin:0;padding:0}
+ body{font-family:'Noto Sans',system-ui,Arial,sans-serif;color:var(--ink);background:#eef2f5;font-size:16px;line-height:1.45;padding:14px 10px 40px}
+ .wrap{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--linie);padding:16px 18px 22px}
+ .kopf{border-top:4px solid var(--kupfer);border-bottom:1px solid var(--ink);padding:8px 0;margin-bottom:12px}
+ .kopf .reihe{font-size:12px;letter-spacing:.06em;color:var(--kupfer);font-weight:700}
+ .kopf h1{font-size:22px;margin:3px 0 0}
+ .anleitung{background:var(--kupferhell);border:1.2px solid var(--ink);padding:9px 12px;font-size:15px;margin-bottom:12px}
+ .buehne{display:grid;grid-template-columns:1fr;gap:12px}
+ @media(min-width:760px){.buehne{grid-template-columns:1.45fr 1fr}}
+ canvas{width:100%;height:auto;display:block;border:1px solid var(--linie);background:#fff;touch-action:manipulation}
+ .unter{font-size:13px;color:var(--grau);margin:4px 0 0}
+ .anzeigen{display:grid;grid-template-columns:1fr;gap:8px;align-content:start}
+ .anz{border:1.4px solid var(--ink);padding:8px 12px;background:var(--hell)}
+ .anz .name{font-size:14px;font-weight:700;color:var(--grau)}
+ .anz .wert{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--kupfer);min-height:1.35em}
+ .wahl{margin:12px 0 4px}
+ .wahl .titel{font-size:14px;font-weight:700;margin:10px 0 4px}
+ .knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+ button{font:inherit;font-size:15px;min-height:46px;min-width:56px;padding:8px 12px;border:1.4px solid var(--kupfer);background:#fff;color:var(--kupfer);cursor:pointer}
+ button.an{background:var(--kupfer);color:#fff}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ button.start{border-color:var(--gruen);color:#fff;background:var(--gruen);font-weight:700}
+ button.start:disabled{background:#fff;color:var(--gruen)}
+ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+ th,td{border:1px solid var(--linie);padding:6px 8px;text-align:left}
+ th{background:var(--hell);font-size:14px}
+ .tabelle{overflow-x:auto}
+ td.z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .leer{color:var(--grau);font-style:italic}
+ i{font-family:'Times New Roman',Times,'Noto Serif',serif;font-style:italic;font-size:1.12em}
+ sub{font-size:.75em}
+ @media(max-width:420px){.wrap{padding:12px 8px 18px} .anz{padding:6px 10px} .anz .wert{font-size:26px} th,td{padding:5px 4px;font-size:13px} button{padding:8px 9px}}
+ @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="kopf"><div class="reihe">E1EG · Lernfeld 1 · Block 29</div><h1>Messplatz Leitung</h1></div>
+ <div class="anleitung"><b>So messen Sie:</b> Länge und Querschnitt der Kupferleitung wählen, einen oder zwei Heizwiderstände
+  anschließen, dann <b>Messen</b>. Das Netzgerät liefert die Spannung am Leitungsanfang. Jede Messung landet unten im
+  Messprotokoll.</div>
+
+ <div class="buehne">
+  <div>
+   <canvas id="c" width="640" height="350" data-quelle="Schaltung nach Europa Fachkunde S. 52, Bild Spannungsfall an Leitungen (Netzgerät G, Spannungsmesser am Leitungsanfang und am Leitungsende, Leiterlänge l); statt der Lampe E1 zwei Heizwiderstände, Leitungswiderstände nicht eingezeichnet, Strommesser in der Leitung"
+    aria-label="Ein Netzgerät versorgt über eine zweiadrige Kupferleitung einen oder zwei Heizwiderstände. Ein Spannungsmesser misst am Leitungsanfang, ein zweiter am Heizwiderstand, ein Strommesser den Strom in der Leitung."></canvas>
+   <p class="unter">Schematisch, nicht maßstäblich: längere Leitung heißt länger gezeichnet, größerer Querschnitt heißt dicker gezeichnet.</p>
+  </div>
+  <div class="anzeigen">
+   <div class="anz"><div class="name">Spannungsmesser am Leitungsanfang <i>U</i><sub>1</sub></div><div class="wert" id="aU1">– – –</div></div>
+   <div class="anz"><div class="name">Spannungsmesser am Heizwiderstand <i>U</i><sub>2</sub></div><div class="wert" id="aU2">– – –</div></div>
+   <div class="anz"><div class="name">Strommesser <i>I</i></div><div class="wert" id="aI">– – –</div></div>
+  </div>
+ </div>
+
+ <div class="wahl">
+  <div class="titel">1. Länge <i>l</i> der Leitung</div>
+  <div class="knoepfe" id="laengen"></div>
+  <div class="titel">2. Querschnitt <i>A</i></div>
+  <div class="knoepfe" id="querschnitte"></div>
+  <div class="titel">3. Heizwiderstände</div>
+  <div class="knoepfe" id="heizung"></div>
+  <div class="titel">4. Messen</div>
+  <div class="knoepfe"><button class="start" id="bMessen" disabled>Messen</button><button id="bReset">Zurücksetzen</button></div>
+ </div>
+
+ <div class="tabelle"><table id="protokoll">
+  <tr><th>Nr.</th><th>Länge <i>l</i></th><th>Quer&shy;schnitt <i>A</i></th><th>Heiz&shy;wider&shy;stände</th><th><i>U</i><sub>1</sub></th><th><i>U</i><sub>2</sub></th><th><i>I</i></th></tr>
+  <tr class="leer"><td colspan="7">Noch keine Messung.</td></tr>
+ </table></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var U1=24, GAMMA=56, RHEIZ=7;           // Netzgerät 24 V; Kupfer 56 m/(Ohm·mm²); je Heizwiderstand 7 Ohm (nur intern)
+var LAENGEN=[21,42,63];
+var QUER=[1.5,2.5];
+var HEIZ=[{n:1,t:"einer"},{n:2,t:"zwei"}];
+var z={l:null,a:null,h:null,w:null,misst:false,nr:0};
+var $=function(id){return document.getElementById(id);};
+var ruhig=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function komma(s){return String(s).replace(".",",");}
+function zahl(x){                          // drei Nachkommastellen, kaufmännisch, Nullen am Ende weg
+  var s=(x*(1+1e-12)).toFixed(3);
+  s=s.replace(/0+$/,"").replace(/\.$/,"");
+  return komma(s);
+}
+function werte(){
+  var l=LAENGEN[z.l], a=QUER[z.a], n=HEIZ[z.h].n;
+  var rLtg=2*l/(GAMMA*a), rH=RHEIZ/n, i=U1/(rH+rLtg);
+  return {U1:U1, U2:i*rH, I:i};
+}
+function knoepfe(liste,ziel,text,feld){
+  liste.forEach(function(w,i){var b=document.createElement("button");b.type="button";b.textContent=text(w);
+    b.onclick=function(){if(z.misst)return;z[feld]=i;z.w=null;auffrischen();};$(ziel).appendChild(b);});
+}
+function auffrischen(){
+  [["laengen","l"],["querschnitte","a"],["heizung","h"]].forEach(function(p){
+    Array.prototype.forEach.call($(p[0]).children,function(b,i){b.classList.toggle("an",z[p[1]]===i);b.disabled=z.misst;});});
+  var bereit=z.l!==null&&z.a!==null&&z.h!==null;
+  $("bMessen").disabled=z.misst||!bereit;
+  var t=z.misst?"misst …":null;
+  $("aU1").textContent=t||(z.w?zahl(z.w.U1)+" V":"– – –");
+  $("aU2").textContent=t||(z.w?zahl(z.w.U2)+" V":"– – –");
+  $("aI").textContent=t||(z.w?zahl(z.w.I)+" A":"– – –");
+  zeichne();
+}
+function messen(){
+  var w=werte();
+  var fertig=function(){z.misst=false;z.w=w;z.nr++;protokoll(w);auffrischen();};
+  if(ruhig){fertig();return;}
+  z.misst=true;auffrischen();setTimeout(fertig,700);
+}
+function protokoll(w){
+  var tb=$("protokoll"),leer=tb.querySelector("tr.leer"); if(leer) leer.remove();
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+z.nr+"</td><td class='z'>"+komma(LAENGEN[z.l])+" m</td><td class='z'>"+komma(QUER[z.a])+" mm²</td><td>"+
+    HEIZ[z.h].t+"</td><td class='z'>"+zahl(w.U1)+" V</td><td class='z'>"+zahl(w.U2)+" V</td><td class='z'>"+zahl(w.I)+" A</td>";
+  tb.appendChild(tr);
+}
+function zuruecksetzen(){
+  z={l:null,a:null,h:null,w:null,misst:false,nr:0};
+  var tb=$("protokoll"); while(tb.rows.length>1) tb.deleteRow(1);
+  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='7'>Noch keine Messung.</td>";
+  auffrischen();
+}
+
+// ---------- Zeichnung (Anordnung nach Fachkunde S. 52) ----------
+var c=$("c"), g=c.getContext("2d");
+var INK="#1A2530", KUP="#C9722B", BLAU="#1F78B4", GRAU="#5A666F", HELLG="#9AA5AE";
+var SANS="'Noto Sans',Arial,sans-serif", SERIF="'Times New Roman',Times,serif";
+function punkt(x,y){g.fillStyle=INK;g.beginPath();g.arc(x,y,5,0,6.283);g.fill();}
+function linie(pkte,farbe,breite){g.strokeStyle=farbe||INK;g.lineWidth=breite||3;g.beginPath();g.moveTo(pkte[0],pkte[1]);
+  for(var k=2;k<pkte.length;k+=2)g.lineTo(pkte[k],pkte[k+1]);g.stroke();}
+function messgeraet(x,y,r,t){
+  g.lineWidth=3;g.strokeStyle=INK;g.fillStyle="#fff";g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.stroke();
+  g.fillStyle=INK;g.font="bold "+Math.round(r*1.05)+"px "+SANS;g.textAlign="center";g.textBaseline="middle";
+  g.fillText(t,x,y+1);g.textBaseline="alphabetic";
+}
+function zeichen(t,index,x,y,farbe,ausr){        // Formelzeichen kursiv mit Serifen, Index aufrecht
+  g.font="italic 30px "+SERIF;var w=g.measureText(t).width;g.font="21px "+SANS;var wi=index?g.measureText(index).width:0;
+  var x0=ausr==="rechts"?x-w-wi-1:x;
+  g.fillStyle=farbe||INK;g.textAlign="left";g.font="italic 30px "+SERIF;g.fillText(t,x0,y);
+  if(index){g.font="21px "+SANS;g.fillText(index,x0+w+1,y+7);}
+}
+function pfeil(x,y1,y2,farbe){
+  linie([x,y1,x,y2-12],farbe,3);g.fillStyle=farbe;
+  g.beginPath();g.moveTo(x-7,y2-14);g.lineTo(x+7,y2-14);g.lineTo(x,y2);g.closePath();g.fill();
+}
+function widerstand(x,yo,yu,ym,an){
+  var f=an?INK:HELLG;linie([x,ym+26,x,yu],f,3);
+  g.fillStyle="#fff";g.fillRect(x-11,ym-26,22,52);g.strokeStyle=f;g.lineWidth=3;g.strokeRect(x-11,ym-26,22,52);
+}
+function zeichne(){
+  var W=c.width,H=c.height; g.clearRect(0,0,W,H);
+  var yo=86, yu=262, ym=(yo+yu)/2;
+  var hatL=z.l!==null, hatA=z.a!==null, i=hatL?z.l:1;
+  var xa=262, x0=404+42*i;                 // Leitung von xa bis x0; die Heizwiderstände rücken mit der Länge nach rechts
+  var dick=hatA?(z.a===0?5:8):3;
+  var zwei=z.h!==null&&HEIZ[z.h].n===2;
+  // Kopfzeile der Zeichnung: Werkstoff und Querschnitt
+  g.textAlign="left";g.fillStyle=GRAU;g.font="24px "+SANS;g.fillText("Kupferleitung,",16,32);
+  var wk=g.measureText("Kupferleitung, ").width;
+  g.font="italic 28px "+SERIF;g.fillText("A",16+wk,32);var wA=g.measureText("A").width;
+  g.font="24px "+SANS;g.fillText(" = "+(hatA?komma(QUER[z.a])+" mm²":"?"),16+wk+wA,32);
+  // Netzgerät G
+  linie([52,yo,52,ym-38]);linie([52,ym+38,52,yu]);
+  g.fillStyle="#fff";g.fillRect(20,ym-38,64,76);g.lineWidth=3;g.strokeStyle=INK;g.strokeRect(20,ym-38,64,76);
+  g.fillStyle=INK;g.textAlign="center";g.font="bold 30px "+SANS;g.fillText("G",52,ym+7);
+  linie([38,ym+19,66,ym+19],INK,2.5);g.setLineDash([6,4]);linie([38,ym+27,66,ym+27],INK,2.5);g.setLineDash([]);
+  g.fillStyle=INK;g.font="bold 24px "+SANS;g.fillText("+",34,ym-48);g.fillText("−",34,ym+66);
+  // Anschluss bis zur Leitung (schwarz)
+  linie([52,yo,xa-44,yo]);linie([52,yu,xa,yu]);
+  // Spannungsmesser am Leitungsanfang mit Bezugspfeil U1 (zwischen G und Spannungsmesser, wie im Buch)
+  linie([172,yo,172,ym-28]);linie([172,ym+28,172,yu]);messgeraet(172,ym,28,"V");punkt(172,yo);punkt(172,yu);
+  pfeil(108,yo+24,yu-24,BLAU);zeichen("U","1",114,yu-30,BLAU);
+  // Strommesser in der Leitung
+  messgeraet(xa-22,yo,21,"A");
+  // Leitung: Hinleiter oben, Rückleiter unten
+  g.lineCap="round";
+  if(hatL&&hatA){linie([xa,yo,x0,yo],KUP,dick);linie([xa,yu,x0,yu],KUP,dick);}
+  else{g.setLineDash([9,7]);linie([xa,yo,x0,yo],HELLG,3);linie([xa,yu,x0,yu],HELLG,3);g.setLineDash([]);}
+  g.lineCap="butt";
+  g.fillStyle=GRAU;g.textAlign="center";g.font="24px "+SANS;
+  g.fillText("Hinleiter",(xa+x0)/2,yo-16);g.fillText("Rückleiter",(xa+x0)/2,yu+30);
+  // Maß l zwischen Leitungsanfang und Leitungsende
+  var ym2=yu+64;
+  linie([xa,yu+10,xa,ym2+10],INK,1.8);linie([x0,yu+10,x0,ym2+10],INK,1.8);linie([xa+12,ym2,x0-12,ym2],INK,1.8);
+  g.fillStyle=INK;g.beginPath();g.moveTo(xa,ym2);g.lineTo(xa+14,ym2-6);g.lineTo(xa+14,ym2+6);g.closePath();g.fill();
+  g.beginPath();g.moveTo(x0,ym2);g.lineTo(x0-14,ym2-6);g.lineTo(x0-14,ym2+6);g.closePath();g.fill();
+  var txt=" = "+(hatL?komma(LAENGEN[z.l])+" m":"?");
+  g.font="italic 30px "+SERIF;var wl=g.measureText("l").width;g.font="24px "+SANS;var wt=g.measureText(txt).width;
+  var xm=(xa+x0)/2-(wl+wt)/2;
+  g.fillStyle="#fff";g.fillRect(xm-6,ym2-22,wl+wt+12,30);
+  g.fillStyle=INK;g.textAlign="left";g.font="italic 30px "+SERIF;g.fillText("l",xm,ym2+8);
+  g.font="24px "+SANS;g.fillText(txt,xm+wl,ym2+8);
+  // Heizwiderstände 1 und 2 (2 mit Schalter), Spannungsmesser am Ende mit Bezugspfeil U2 links davor (wie im Buch)
+  var xr1=x0+18, xr2=x0+62, xv=x0+110;
+  linie([x0,yo,xv,yo]);linie([x0,yu,xv,yu]);
+  linie([xr1,yo,xr1,ym-26]);widerstand(xr1,yo,yu,ym,true);
+  linie([xr2,yo,xr2,yo+22]);
+  if(zwei)linie([xr2,yo+22,xr2,yo+50]);else linie([xr2,yo+50,xr2-16,yo+24]);
+  linie([xr2,yo+50,xr2,ym-26],zwei?INK:HELLG);widerstand(xr2,yo,yu,ym,zwei);
+  punkt(xr1,yo);punkt(xr1,yu);punkt(xr2,yo);punkt(xr2,yu);
+  g.fillStyle=GRAU;g.font="22px "+SANS;g.textAlign="left";g.fillText("1",xr1+15,ym+48);g.fillText("2",xr2+15,ym+48);
+  linie([xv,yo,xv,ym-28]);linie([xv,ym+28,xv,yu]);messgeraet(xv,ym,28,"V");punkt(xv,yo);punkt(xv,yu);
+  pfeil(x0-6,yo+24,yu-24,BLAU);zeichen("U","2",x0-12,yu-30,BLAU,"rechts");
+}
+
+knoepfe(LAENGEN,"laengen",function(l){return komma(l)+" m";},"l");
+knoepfe(QUER,"querschnitte",function(a){return komma(a)+" mm²";},"a");
+knoepfe(HEIZ,"heizung",function(h){return h.t;},"h");
+$("bMessen").onclick=messen; $("bReset").onclick=zuruecksetzen;
+auffrischen();
+})();
+</script>
+</body></html>
