@@ -1,28 +1,30 @@
 <!doctype html>
-<!-- Block EG1-B28 · Messplatz Leuchtdiode (Neubau 03.12.2026, Aufgabe IN der Stunde) -->
+<!-- Block EG1-B28 · Messplatz Leuchtdiode (Neubau 03.12.2026, Aufgabe IN der Stunde; nach der Prüfung 03.12.2026:
+     über dem Grenzwert „überlastet, kann ausfallen“ statt „zerstört“, der Strom wird weiter angezeigt) -->
 <!-- Ziel-Erkenntnis (die Schüler finden sie selbst, die Seite nennt sie nicht):
      (1) An der Leuchtdiode steigt der Durchlassstrom bei kleinen Spannungsschritten immer steiler an
-         (nichtlineare Kennlinie); über dem Grenzwert I_Fmax = 30 mA wird sie zerstört (Schaltung 1, 2,1 V).
+         (nichtlineare Kennlinie); über dem Grenzwert I_Fmax = 30 mA wird sie überlastet (Schaltung 1, 2,1 V).
      (2) Zum Betriebsstrom gehört eine Durchlassspannung: bei I_F = 20 mA ist U_F = 1,95 V (Schaltung 1).
      (3) Mit Vorwiderstand an 12 V ändert sich U_F kaum (1,87 V bis 1,98 V); der Vorwiderstand begrenzt den Strom.
          Gerechnet: R_V = (12 V − 1,95 V) / 20 mA = 502,5 Ω, Reihe E12: 560 Ω, I_F = 17,9 mA; gemessen 18,0 mA, 1,94 V.
-     (4) Ein zu kleiner Vorwiderstand (330 Ω und kleiner) lässt den Strom über I_Fmax steigen: zerstört.
+     (4) Ein zu kleiner Vorwiderstand (330 Ω und kleiner) lässt den Strom über I_Fmax steigen: überlastet.
      Rechenmodell (wie die rote Leuchtdiode des Schaltungstrainers, Kennlinie im Bereich von Tabellenbuch S. 64,
      rot 1,6 V bis 2,2 V): U_F = 1,70 V + 0,06 V · ln(I_F / 1 mA) + 3,5 Ω · I_F. Netzgerät 0 bis 3 V in 0,01-V-Schritten
      (ganzzahlige Hundertstel, keine Gleitkommafehler), Strommesser ideal. Mit Vorwiderstand: 12 V = U_F + R_V · I_F,
      gelöst durch Intervallhalbierung. Grenzwert I_Fmax = 30 mA (wie Leuchtdiode CQX 37, Rechenbuch S. 280).
      Angezeigte Werte (nachgerechnet): 1,60 V 0,187 mA · 1,70 V 0,946 mA · 1,80 V 4,15 mA · 1,90 V 13,1 mA ·
-     1,95 V 20,0 mA · 2,00 V 28,4 mA · ab 2,01 V zerstört (30,2 mA). An 12 V: 390 Ω 25,7 mA / 1,98 V · 470 Ω 21,4 mA /
+     1,95 V 20,0 mA · 2,00 V 28,4 mA · ab 2,01 V überlastet (2,01 V 30,2 mA, 2,10 V 47,9 mA). An 12 V: 390 Ω 25,7 mA /
+     1,98 V · 470 Ω 21,4 mA /
      1,96 V · 560 Ω 18,0 mA / 1,94 V · 680 Ω 14,8 mA / 1,91 V · 820 Ω 12,3 mA / 1,89 V · 1 kΩ 10,1 mA / 1,87 V ·
-     330 Ω, 270 Ω, 220 Ω zerstört (30,3 mA, 36,9 mA, 45,1 mA).
+     330 Ω, 270 Ω, 220 Ω überlastet (30,3 mA, 36,9 mA, 45,1 mA).
      Schaltung nach Europa Fachkunde S. 51, Bild 1 (Netzgerät G, Strommesser in Reihe, Vorwiderstand R_V,
      Spannungsmesser am Verbraucher) und Bild 2 (Leuchtdiode P1 mit Vorwiderstand). Schaltzeichen Leuchtdiode wie
      Tabellenbuch S. 64 und S. 90.
-     Startstellung neutral: Schaltung 1, Netzgerät 0,00 V, kein Vorwiderstand gewählt, Leuchtdiode heil, Protokoll leer. -->
+     Startstellung neutral: Schaltung 1, Netzgerät 0,00 V, kein Vorwiderstand gewählt, Protokoll leer. -->
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Messplatz Leuchtdiode (Block 28)</title>
-<script type="application/json" id="sim-meta">{"startwerte":{"schaltung":1,"U":0,"RV":null,"zerstoert":false},"loesungswerte":{"U 1,95 V":"20,0 mA","U 2,1 V":"zerstört","RV 560 Ohm":"18,0 mA; 1,94 V","RV 330 Ohm":"zerstört"}}</script>
+<script type="application/json" id="sim-meta">{"startwerte":{"schaltung":1,"U":0,"RV":null},"loesungswerte":{"U 1,95 V":"20,0 mA","U 2,1 V":"47,9 mA, überlastet","RV 560 Ohm":"18,0 mA; 1,94 V","RV 330 Ohm":"30,3 mA, überlastet"}}</script>
 <style>
  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
  :root{--ink:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--hell:#F4F6F8;--linie:#9AA5AE;--grau:#5A666F;--gruen:#2F7D62;--blau:#2557A3;--magenta:#C2186B;--rot:#B23A33}
@@ -42,8 +44,8 @@
  .anz .wert{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
  .anz.strom .wert{color:var(--kupfer)}
  .anz.zustand .wert{font-size:22px}
- .anz.zustand.kaputt{border-color:var(--rot);background:#FBEDEC}
- .anz.zustand.kaputt .wert{color:var(--rot)}
+ .anz.zustand.ueber{border-color:var(--rot);background:#FBEDEC}
+ .anz.zustand.ueber .wert{color:var(--rot)}
  .anz .klein{font-size:14px;color:var(--ink)}
  .wahl{margin:12px 0 4px}
  .wahl .titel{font-size:14px;font-weight:700;margin:10px 0 4px}
@@ -64,6 +66,7 @@
  .tabelle{overflow-x:auto}
  td.z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  .leer{color:var(--grau);font-style:italic}
+ .warn{color:var(--rot);font-weight:700}
  .fz{font-family:Cambria, Caladea, 'Noto Serif', Georgia, serif;font-style:italic}  /* Formelzeichen mit Serifen */
  .hinweis{font-size:15px;color:var(--kupfer);min-height:1.4em;margin-top:6px}
  .verborgen{display:none}
@@ -107,13 +110,13 @@
    <div class="knoepfe" id="widerstaende" role="group" aria-label="Vorwiderstand wählen"></div>
   </div>
   <div class="titel">3. Notieren</div>
-  <div class="knoepfe"><button class="notieren" id="bNotieren">Messwert notieren</button><button class="neu verborgen" id="bNeu">Neue Leuchtdiode einsetzen</button><button id="bReset">Zurücksetzen</button></div>
+  <div class="knoepfe"><button class="notieren" id="bNotieren">Messwert notieren</button><button id="bReset">Zurücksetzen</button></div>
   <div class="hinweis" id="hinweis" aria-live="polite"></div>
  </div>
 
  <div class="tabelle"><table id="protokoll">
-  <tr><th>Nr.</th><th>Schaltung</th><th>Einstellung</th><th>Spannung <span class="fz">U</span><sub>F</sub></th><th>Strom <span class="fz">I</span><sub>F</sub></th></tr>
-  <tr class="leer"><td colspan="5">Noch keine Messung.</td></tr>
+  <tr><th>Nr.</th><th>Schaltung, Einstellung</th><th>Spannung <span class="fz">U</span><sub>F</sub></th><th>Strom <span class="fz">I</span><sub>F</sub></th></tr>
+  <tr class="leer"><td colspan="4">Noch keine Messung.</td></tr>
  </table></div>
 </div>
 
@@ -122,8 +125,8 @@
 "use strict";
 var E12=[220,270,330,390,470,560,680,820,1000];   // Reihe E12, Tabellenbuch S. 51
 var IFMAX=0.030, U2=12;                            // Grenzwert 30 mA; Schaltung 2 an 12 V
-var START={s:1,cU:0,R:null,kaputt:false};
-var z={s:START.s,cU:START.cU,R:START.R,kaputt:START.kaputt,nr:0};
+var START={s:1,cU:0,R:null};
+var z={s:START.s,cU:START.cU,R:START.R,nr:0};
 var $=function(id){return document.getElementById(id);};
 
 // ---------- Rechenmodell: U_F = 1,70 V + 0,06 V · ln(I/1 mA) + 3,5 Ω · I ----------
@@ -142,66 +145,54 @@ function iMitR(U,R){                                // U = U_F + R · I
 function komma(s){ return String(s).replace(".",","); }
 function zeigeI(I){                                 // unter 1 mA drei Nachkommastellen, sonst drei gültige Ziffern
   var mA=I*1000;
-  if(mA<1) return komma(mA.toFixed(3))+" mA";
-  if(mA<10) return komma(mA.toFixed(2))+" mA";
-  if(mA<100) return komma(mA.toFixed(1))+" mA";
-  return komma(mA.toFixed(0))+" mA";
+  if(mA<1) return komma(mA.toFixed(3))+"\u00a0mA";
+  if(mA<10) return komma(mA.toFixed(2))+"\u00a0mA";
+  if(mA<100) return komma(mA.toFixed(1))+"\u00a0mA";
+  return komma(mA.toFixed(0))+"\u00a0mA";
 }
-function zeigeU(U){ return komma(U.toFixed(2))+" V"; }
-function zeigeR(R){ return R>=1000 ? komma(String(R/1000))+" kΩ" : R+" Ω"; }
+function zeigeU(U){ return komma(U.toFixed(2))+"\u00a0V"; }
+function zeigeR(R){ return R>=1000 ? komma(String(R/1000))+"\u00a0kΩ" : R+"\u00a0Ω"; }
 
 // Zustand der Schaltung: Strom (A), Spannung an der Leuchtdiode (V), offen (kein Vorwiderstand gewählt)
 function messung(){
   if(z.s===1){
     var U=z.cU/100;
-    if(z.kaputt) return {I:0,UF:U,offen:false};
     return {I:iAusU(U),UF:U,offen:false};
   }
   if(z.R===null) return {I:0,UF:0,offen:true};
-  if(z.kaputt) return {I:0,UF:U2,offen:false};       // Leuchtdiode unterbrochen: volle Spannung an ihren Anschlüssen
   var I=iMitR(U2,z.R);
   return {I:I,UF:uf(I),offen:false};
-}
-function pruefeGrenzwert(){
-  var m=messung();
-  if(!z.kaputt && m.I>IFMAX){ z.kaputt=true; return true; }
-  return false;
 }
 
 function knoepfe(){
   var d=$("widerstaende");
   E12.forEach(function(r){
     var b=document.createElement("button"); b.textContent=zeigeR(r); b.setAttribute("aria-pressed","false");
-    b.onclick=function(){ if(z.kaputt) return; z.R=r; aendern(); }; d.appendChild(b);
+    b.onclick=function(){ z.R=r; aendern(); }; d.appendChild(b);
   });
 }
-function aendern(){
-  var neu=pruefeGrenzwert();
-  auffrischen(neu);
-}
-function auffrischen(geradeZerstoert){
-  var m=messung();
+function aendern(){ auffrischen(); }
+function auffrischen(){
+  var m=messung(), ueber=(m.I>IFMAX);
   $("bS1").classList.toggle("an",z.s===1); $("bS1").setAttribute("aria-pressed",z.s===1?"true":"false");
   $("bS2").classList.toggle("an",z.s===2); $("bS2").setAttribute("aria-pressed",z.s===2?"true":"false");
   $("teil1").classList.toggle("verborgen",z.s!==1); $("teil2").classList.toggle("verborgen",z.s!==2);
   Array.prototype.forEach.call($("widerstaende").children,function(b,i){
-    var an=(z.R===E12[i]); b.classList.toggle("an",an); b.setAttribute("aria-pressed",an?"true":"false"); b.disabled=z.kaputt;
+    var an=(z.R===E12[i]); b.classList.toggle("an",an); b.setAttribute("aria-pressed",an?"true":"false");
   });
   $("rU").value=z.cU; $("wU").textContent=zeigeU(z.cU/100);
-  ["bM10","bM1","bP1","bP10","rU"].forEach(function(id){ $(id).disabled=z.kaputt; });
-  if(!z.kaputt){ $("bM10").disabled=z.cU<=0; $("bM1").disabled=z.cU<=0; $("bP1").disabled=z.cU>=300; $("bP10").disabled=z.cU>=300; }
+  $("bM10").disabled=z.cU<=0; $("bM1").disabled=z.cU<=0; $("bP1").disabled=z.cU>=300; $("bP10").disabled=z.cU>=300;
   $("aU").textContent=zeigeU(m.UF);
   $("aI").textContent=zeigeI(m.I);
   var kz=$("kZ");
-  kz.classList.toggle("kaputt",z.kaputt);
-  $("aZ").textContent= z.kaputt ? "zerstört" : (m.I>=0.0005 ? "leuchtet" : "dunkel");
-  $("bNeu").classList.toggle("verborgen",!z.kaputt);
+  kz.classList.toggle("ueber",ueber);
+  $("aZ").textContent= ueber ? "überlastet" : (m.I>=0.0005 ? "leuchtet" : "dunkel");
   $("bNotieren").disabled = (z.s===2 && z.R===null);
   var h="";
-  if(z.kaputt) h="Der Durchlassstrom ist über den Grenzwert 30 mA gestiegen. Die Leuchtdiode ist zerstört.";
+  if(ueber) h="Der Durchlassstrom übersteigt den Grenzwert 30 mA. Die Leuchtdiode wird überlastet und kann ausfallen.";
   else if(z.s===2 && z.R===null) h="Wählen Sie einen Vorwiderstand.";
   $("hinweis").textContent=h;
-  zeichne(m);
+  zeichne(m, ueber);
 }
 function notieren(){
   if(z.s===2 && z.R===null) return;
@@ -209,19 +200,16 @@ function notieren(){
   var tb=$("protokoll"), leer=tb.querySelector("tr.leer"); if(leer) leer.remove();
   z.nr++;
   var tr=document.createElement("tr");
-  var einst = z.s===1 ? "Netzgerät "+zeigeU(z.cU/100) : "R<sub>V</sub> = "+zeigeR(z.R)+" an 12 V";
-  tr.innerHTML="<td>"+z.nr+"</td><td>"+z.s+"</td><td>"+einst+"</td><td class='z'>"+zeigeU(m.UF)+"</td><td class='z'>"
-    +(z.kaputt?"zerstört":zeigeI(m.I))+"</td>";
+  var einst = z.s===1 ? "1: Netzgerät "+zeigeU(z.cU/100) : "2: <i class='fz'>R</i><sub>V</sub> = "+zeigeR(z.R)+" an 12\u00a0V";
+  tr.innerHTML="<td>"+z.nr+"</td><td>"+einst+"</td><td class='z'>"+zeigeU(m.UF)+"</td><td class='z'>"
+    +zeigeI(m.I)+(m.I>IFMAX?"<br><span class='warn'>überlastet</span>":"")+"</td>";
   tb.appendChild(tr);
 }
 function zuruecksetzen(){
-  z={s:START.s,cU:START.cU,R:START.R,kaputt:START.kaputt,nr:0};
+  z={s:START.s,cU:START.cU,R:START.R,nr:0};
   var tb=$("protokoll"); while(tb.rows.length>1) tb.deleteRow(1);
-  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='5'>Noch keine Messung.</td>";
-  auffrischen(false);
-}
-function neueLeuchtdiode(){                         // heile Leuchtdiode, Netzgerät auf 0 V, kein Vorwiderstand
-  z.kaputt=false; z.cU=0; z.R=null; auffrischen(false);
+  var tr=tb.insertRow(); tr.className="leer"; tr.innerHTML="<td colspan='4'>Noch keine Messung.</td>";
+  auffrischen();
 }
 
 // ---------- Messschaltung nach Fachkunde S. 51, Bild 1 und 2 ----------
@@ -242,7 +230,7 @@ function zeichen(gross,index,x,y,farbe,ausr){       // Formelzeichen kursiv mit 
   g.font="italic 25px "+SERIF; g.fillText(gross,x0,y);
   g.font="17px "+SANS; g.fillText(index,x0+w1+1,y+6);
 }
-function zeichne(m){
+function zeichne(m, ueber){
   var W=c.width,H=c.height;
   g.clearRect(0,0,W,H);
   g.lineCap="round"; g.lineJoin="round";
@@ -264,7 +252,7 @@ function zeichne(m){
   g.setLineDash([5,4]); g.beginPath(); g.moveTo(XL-14,175); g.lineTo(XL+14,175); g.stroke(); g.setLineDash([]);
   if(z.s===1) pfeil(XL-48,192,XL+10,104,"#1A2530");
   g.fillStyle="#1A2530"; g.font="bold 22px "+SANS; g.textAlign="center"; g.fillText("+",XL+44,108); g.fillText("−",XL+44,206);
-  g.font="bold 21px "+SANS; g.textAlign="right"; g.fillText(z.s===1 ? zeigeU(z.cU/100) : "12 V", XL-44, 157);
+  g.font="bold 21px "+SANS; g.textAlign="right"; g.fillText(z.s===1 ? zeigeU(z.cU/100) : "12 V", XL-48, 157);
   // Strommesser in Reihe
   g.fillStyle="#fff"; g.strokeStyle="#1A2530"; g.lineWidth=3;
   g.beginPath(); g.arc(XA,YO,24,0,6.283); g.fill(); g.stroke();
@@ -288,23 +276,23 @@ function zeichne(m){
   g.font="bold 20px "+SANS; g.textAlign="right"; g.fillText(m.offen?"0,00 V":zeigeU(m.UF),XV-30,214);
   // Leuchtdiode P1: Dreieck nach unten (Anode oben), Strich (Katode) unten, zwei Pfeile nach außen
   var ly0=124, ly1=176, hell=0;
-  if(!z.kaputt && m.I>0) hell=Math.min(1,Math.pow(m.I/0.02,0.6));
+  if(m.I>0) hell=Math.min(1,Math.pow(m.I/0.02,0.6));
   if(hell>0.01){
     var grad=g.createRadialGradient(XR,150,4,XR,150,62);
     grad.addColorStop(0,"rgba(230,40,40,"+(0.85*hell).toFixed(3)+")"); grad.addColorStop(1,"rgba(230,40,40,0)");
     g.fillStyle=grad; g.beginPath(); g.arc(XR,150,62,0,6.283); g.fill();
   }
-  var farbeD = z.kaputt ? "#8A9399" : "#1A2530";
+  var farbeD = "#1A2530";
   g.strokeStyle=farbeD; g.lineWidth=3; g.fillStyle = (hell>0.01) ? "#E8463F" : "#fff";
   g.beginPath(); g.moveTo(XR-20,ly0+6); g.lineTo(XR+20,ly0+6); g.lineTo(XR,ly1-8); g.closePath(); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(XR-20,ly1-8); g.lineTo(XR+20,ly1-8); g.stroke();
   g.beginPath(); g.moveTo(XR,118); g.lineTo(XR,ly0+6); g.moveTo(XR,ly1-8); g.lineTo(XR,182); g.stroke();
   pfeil(XR+18,140,XR+40,122,farbeD,2.2); pfeil(XR+24,154,XR+46,136,farbeD,2.2);
   g.fillStyle="#1A2530"; g.font="bold 20px "+SANS; g.textAlign="right"; g.fillText("P1",XR-26,142);
-  if(z.kaputt){
-    g.strokeStyle="#B23A33"; g.lineWidth=4;
-    g.beginPath(); g.moveTo(XR-22,128); g.lineTo(XR+22,172); g.moveTo(XR+22,128); g.lineTo(XR-22,172); g.stroke();
-    g.fillStyle="#B23A33"; g.font="bold 19px "+SANS; g.textAlign="left"; g.fillText("zerstört",XR+12,226);
+  if(ueber){                                     // Grenzwert überschritten: roter Warnrahmen und Hinweis
+    g.strokeStyle="#B23A33"; g.lineWidth=3; g.setLineDash([7,5]);
+    g.strokeRect(XR-24,114,72,72); g.setLineDash([]);
+    g.fillStyle="#B23A33"; g.font="bold 19px "+SANS; g.textAlign="left"; g.fillText("überlastet",XR+6,228);
   }
   // Spannungspfeil an der Leuchtdiode
   pfeil(XR+58,112,XR+58,190,"#2557A3"); zeichen("U","F",XR+66,160,"#2557A3");
@@ -312,12 +300,12 @@ function zeichne(m){
 
 $("bS1").onclick=function(){ if(z.s!==1){ z.s=1; z.R=null; aendern(); } };
 $("bS2").onclick=function(){ if(z.s!==2){ z.s=2; z.R=null; aendern(); } };
-function schritt(d){ if(z.kaputt) return; z.cU=Math.max(0,Math.min(300,z.cU+d)); aendern(); }
+function schritt(d){ z.cU=Math.max(0,Math.min(300,z.cU+d)); aendern(); }
 $("bM10").onclick=function(){schritt(-10);}; $("bM1").onclick=function(){schritt(-1);};
 $("bP1").onclick=function(){schritt(1);};   $("bP10").onclick=function(){schritt(10);};
-$("rU").addEventListener("input",function(){ if(z.kaputt) return; z.cU=parseInt(this.value,10); aendern(); });
-$("bNotieren").onclick=notieren; $("bReset").onclick=zuruecksetzen; $("bNeu").onclick=neueLeuchtdiode;
-knoepfe(); auffrischen(false);
+$("rU").addEventListener("input",function(){ z.cU=parseInt(this.value,10); aendern(); });
+$("bNotieren").onclick=notieren; $("bReset").onclick=zuruecksetzen;
+knoepfe(); auffrischen();
 })();
 </script>
 </body></html>
