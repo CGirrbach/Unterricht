@@ -12,6 +12,20 @@ h1{margin:.2rem 0 0;font-size:1.5rem}
 main{max-width:720px;margin:0 auto;padding:8px 16px 32px}
 h2{font-size:1rem;margin:1.4rem 0 .5rem;padding-bottom:4px;border-bottom:1.2px solid var(--linie)}
 a.karte{display:block;border:1.2px solid var(--tinte);padding:12px 14px;margin:8px 0;color:var(--tinte);text-decoration:none;background:var(--kupferhell)}
+a.karte:hover,a.karte:focus-visible{border-color:var(--kupfer);outline:none;box-shadow:inset 3px 0 0 var(--kupfer)}
+.art{display:inline-block;margin-left:.5em;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--kupfer);font-weight:600;vertical-align:.1em}
+#filter{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0 8px;border-bottom:1.2px solid var(--linie)}
+#filter input{width:100%;font:inherit;padding:8px 10px;border:1.2px solid var(--tinte);border-radius:0;background:#fff;color:var(--tinte)}
+#filter input:focus{outline:2px solid var(--kupfer);outline-offset:1px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.zeile span.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#5a6670;min-width:3.6em}
+.chip{font:inherit;font-size:.85rem;padding:3px 10px;border:1.2px solid var(--tinte);background:#fff;color:var(--tinte);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--tinte);color:#fff}
+.chip:focus-visible{outline:2px solid var(--kupfer);outline-offset:1px}
+#treffer{font-size:.8rem;color:#5a6670;margin-top:6px}
+#treffer button{font:inherit;font-size:.8rem;background:none;border:0;color:var(--kupfer);text-decoration:underline;cursor:pointer;padding:0;margin-left:.5em}
+#leer{display:none;padding:16px 0;color:#5a6670}
+.verborgen{display:none!important}
 </style></head>
 <body>
 <header><div class="unter">Heinrich-Schickhardt-Schule · Elektrotechnik</div><h1>Simulationen</h1></header>
@@ -148,4 +162,81 @@ a.karte{display:block;border:1.2px solid var(--tinte);padding:12px 14px;margin:8
 <a class="karte" href="e3eg/B19_Simulation_Lichtsteuerung_Messplatz.html"><b>Messplatz Lichtsteuerung (B19)</b></a>
 <a class="karte" href="e3eg/B21_Klassenarbeitstrainer_Beleuchtung.html"><b>Klassenarbeitstrainer: Beleuchtungstechnik</b></a>
 </main>
+<script>
+// Filter für die Startseite. Läuft komplett im Browser, keine Abhängigkeiten.
+// Klasse = vorangehende <h2>, Art wird aus dem Kartentitel abgeleitet.
+// Neue Karten in derselben Form (h2 + a.karte) werden automatisch erfasst.
+// Filterzustand steht in der Adresse, z. B. ?klasse=E2EG&art=Messplatz&q=spule
+(function(){
+  var main=document.querySelector('main');
+  var karten=[], gruppen=[], aktuell=null;
+  Array.prototype.forEach.call(main.children,function(el){
+    if(el.tagName==='H2'){aktuell={h2:el,klasse:el.textContent.trim(),karten:[]};gruppen.push(aktuell);}
+    else if(el.matches('a.karte')&&aktuell){
+      var titel=el.textContent.trim(), t=titel.toLowerCase();
+      var art=/trainer/.test(t)?'Trainer':/(messplatz|planungsplatz)/.test(t)?'Messplatz':'Simulation';
+      var k={el:el,klasse:aktuell.klasse,art:art,text:norm(titel+' '+el.getAttribute('href').split('/').pop().replace(/\.html$/,'').replace(/^\d+_/,'').replace(/[_.-]/g,' '))};
+      var tag=document.createElement('span');tag.className='art';tag.textContent=art;el.appendChild(tag);
+      aktuell.karten.push(k);karten.push(k);
+    }
+  });
+  function norm(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');}
+
+  var klassen=gruppen.map(function(g){return g.klasse;});
+  var arten=['Simulation','Messplatz','Trainer'].filter(function(a){return karten.some(function(k){return k.art===a;});});
+
+  var bar=document.createElement('div');bar.id='filter';bar.setAttribute('role','search');
+  bar.innerHTML='<input type="search" id="suche" placeholder="Suchen, z. B. Spule, U12, Block 13 …" aria-label="Simulationen durchsuchen" autocomplete="off">'
+    +'<div class="zeile" id="fk"><span class="lbl">Klasse</span></div>'
+    +'<div class="zeile" id="fa"><span class="lbl">Art</span></div>'
+    +'<div id="treffer" aria-live="polite"></div>';
+  main.insertBefore(bar,main.firstChild);
+  var leer=document.createElement('p');leer.id='leer';leer.textContent='Keine Treffer.';main.appendChild(leer);
+
+  var zustand={klasse:'',art:'',q:''};
+  function chips(ziel,werte,schluessel){
+    ['Alle'].concat(werte).forEach(function(w){
+      var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=w;
+      b.dataset.wert=w==='Alle'?'':w;
+      b.addEventListener('click',function(){zustand[schluessel]=b.dataset.wert;anwenden(true);});
+      document.getElementById(ziel).appendChild(b);
+    });
+  }
+  chips('fk',klassen,'klasse');chips('fa',arten,'art');
+  var suche=document.getElementById('suche');
+  suche.addEventListener('input',function(){zustand.q=suche.value;anwenden(true);});
+  suche.addEventListener('keydown',function(e){if(e.key==='Escape'){suche.value='';zustand.q='';anwenden(true);}});
+
+  // Zustand aus der Adresse übernehmen (teilbare Links für die Klasse)
+  var p=new URLSearchParams(location.search);
+  if(klassen.indexOf(p.get('klasse'))>=0)zustand.klasse=p.get('klasse');
+  if(arten.indexOf(p.get('art'))>=0)zustand.art=p.get('art');
+  if(p.get('q')){zustand.q=p.get('q');suche.value=zustand.q;}
+
+  function anwenden(url){
+    var woerter=norm(zustand.q).split(/\s+/).filter(Boolean), n=0;
+    karten.forEach(function(k){
+      var ok=(!zustand.klasse||k.klasse===zustand.klasse)&&(!zustand.art||k.art===zustand.art)
+        &&woerter.every(function(w){return k.text.indexOf(w)>=0;});
+      k.el.classList.toggle('verborgen',!ok);if(ok)n++;
+    });
+    gruppen.forEach(function(g){g.h2.classList.toggle('verborgen',!g.karten.some(function(k){return !k.el.classList.contains('verborgen');}));});
+    document.querySelectorAll('#filter .chip').forEach(function(b){
+      var s=b.parentNode.id==='fk'?'klasse':'art';b.setAttribute('aria-pressed',String(b.dataset.wert===zustand[s]));
+    });
+    var gefiltert=zustand.klasse||zustand.art||zustand.q;
+    var tr=document.getElementById('treffer');
+    tr.textContent=n+' von '+karten.length+' Einträgen';
+    if(gefiltert){var r=document.createElement('button');r.type='button';r.textContent='Filter zurücksetzen';
+      r.addEventListener('click',function(){zustand={klasse:'',art:'',q:''};suche.value='';anwenden(true);});tr.appendChild(r);}
+    leer.style.display=n?'none':'block';
+    if(url&&history.replaceState){
+      var q=new URLSearchParams();
+      if(zustand.klasse)q.set('klasse',zustand.klasse);if(zustand.art)q.set('art',zustand.art);if(zustand.q)q.set('q',zustand.q);
+      var s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);
+    }
+  }
+  anwenden(false);
+})();
+</script>
 </body></html>
