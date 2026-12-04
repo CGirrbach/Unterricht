@@ -1,0 +1,8 @@
+---
+# Jekyll (GitHub Pages) schreibt hier beim Veröffentlichen die Liste aller Seiten und PDFs hinein.
+# Wird von assets/startseite.js gelesen. Ohne Jekyll bleibt die Datei ungültig und die Startseite nutzt nur die Liste in index.html.
+layout: null
+---
+[{% assign erster = true %}{% for f in site.static_files %}{% if f.extname == ".html" or f.extname == ".pdf" %}{% unless f.path contains "/assets/" %}{% unless erster %},{% endunless %}
+{{ f.path | remove_first: "/" | jsonify }}{% assign erster = false %}{% endunless %}{% endif %}{% endfor %}
+]
