@@ -1,0 +1,44 @@
+/* Startseite: Ergänzung zum Grundstil in index.html, wird von assets/startseite.js genutzt. */
+:root{--tinte:#1A2530;--kupfer:#A34E0E;--kupferhell:#F5EBDF;--linie:#9AA5AE;--grau:#5a6670}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
+header,main,#fuss{max-width:760px}
+#filter{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0 8px;border-bottom:1.2px solid var(--linie)}
+.suchzeile{display:flex;gap:6px}
+#suche{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1.2px solid var(--tinte);border-radius:0;background:#fff;color:var(--tinte)}
+#suche:focus{outline:2px solid var(--kupfer);outline-offset:1px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--grau);min-width:3.6em}
+.chip,.knopf{font:inherit;font-size:.85rem;padding:3px 10px;border:1.2px solid var(--tinte);background:#fff;color:var(--tinte);cursor:pointer;border-radius:0}
+.knopf{padding:6px 12px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--tinte);color:#fff}
+.chip:focus-visible,.knopf:focus-visible,#liste a:focus-visible,summary:focus-visible{outline:2px solid var(--kupfer);outline-offset:1px}
+#treffer{font-size:.8rem;color:var(--grau);margin-top:6px}
+#treffer button{font:inherit;font-size:.8rem;background:none;border:0;color:var(--kupfer);text-decoration:underline;cursor:pointer;padding:0;margin-left:.5em}
+#liste h2{font-size:1rem;margin:1.6rem 0 .4rem;padding-bottom:4px;border-bottom:1.2px solid var(--linie);display:flex;align-items:baseline;gap:.5em}
+#liste h2 .zahl{font-size:.75rem;font-weight:400;color:var(--grau)}
+.klasse{scroll-margin-top:150px}
+.block{display:grid;grid-template-columns:3.2em 1fr;gap:10px;padding:6px 0;border-bottom:1px dotted #d5dbe0}
+.bnr{font-weight:700;font-size:.85rem;color:var(--kupfer);padding-top:11px;font-variant-numeric:tabular-nums}
+.bliste{display:flex;flex-direction:column;gap:6px;min-width:0}
+#liste .karte{border:1.2px solid var(--tinte);background:var(--kupferhell)}
+#liste .karte:hover,#liste .karte:focus-within{border-color:var(--kupfer);box-shadow:inset 3px 0 0 var(--kupfer)}
+a.haupt{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .6em;padding:10px 12px;color:var(--tinte);text-decoration:none}
+.thema{font-weight:600}
+.art{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--kupfer);font-weight:600}
+.neu{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--kupfer);padding:0 6px}
+.anh{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 12px 9px;font-size:.82rem}
+.anh a{color:var(--kupfer)}
+.hinweis{display:block;padding:0 12px 9px;font-size:.8rem;color:var(--grau)}
+details.alt{margin:10px 0 0 calc(3.2em + 10px);font-size:.9rem}
+details.alt summary{cursor:pointer;color:var(--grau);padding:4px 0}
+details.alt .karte{margin:6px 0;background:#fff!important;border-style:dashed!important}
+#leer{display:none;padding:16px 0;color:var(--grau)}
+.verborgen{display:none!important}
+#fuss{margin:0 auto;padding:12px 16px 28px;color:var(--grau);font-size:.78rem;border-top:1.2px solid var(--linie)}
+dialog{border:1.2px solid var(--tinte);padding:18px;max-width:min(92vw,420px);text-align:center}
+dialog::backdrop{background:rgba(26,37,48,.55)}
+#qrtitel{font-size:1rem;margin:0 0 10px}
+#qrbild svg{width:100%;height:auto;max-width:340px;display:block;margin:0 auto}
+#qrtext{word-break:break-all;font-size:.8rem;color:var(--grau);margin:10px 0}
+@media (max-width:480px){.block{grid-template-columns:1fr;gap:4px}.bnr{padding-top:2px}details.alt{margin-left:0}.klasse{scroll-margin-top:190px}}
+@media print{#filter,dialog,.nodruck{display:none!important}#liste .karte{break-inside:avoid;background:#fff}}
